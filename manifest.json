@@ -1,0 +1,25 @@
+{
+  "name": "SUDi LEN-MA - Sumatif Digital Online MA El-Syarief",
+  "short_name": "SUDi LEN-MA",
+  "description": "Aplikasi Sumatif Digital Online (CBT) MA El-Syarief",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1E1B4B",
+  "theme_color": "#1E1B4B",
+  "icons": [
+    {
+      "src": "./icon192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
