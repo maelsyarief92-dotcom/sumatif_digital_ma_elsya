@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sudi-len-ma-v1';
+const CACHE_NAME = 'sudi-len-ma-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
