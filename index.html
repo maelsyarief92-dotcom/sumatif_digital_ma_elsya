@@ -134,7 +134,7 @@
   <!-- ===================================================================== -->
   <!-- 2. HALAMAN LOGIN (OPERATOR & GURU) -->
   <!-- ===================================================================== -->
-  <div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-indigo-50/60 to-slate-100">
+  <div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#1E1B4B] via-[#2563EB] to-[#1D4ED8]">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-indigo-950/5 border border-slate-200/80 overflow-hidden">
       <div class="bg-[#1E1B4B] px-7 py-8 text-center text-white relative overflow-hidden">
         <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-indigo-500/20 blur-2xl"></div>
@@ -144,7 +144,7 @@
             src="https://raw.githubusercontent.com/deni-len/logo-sudi/main/logo-sudi.png"
             onerror="this.onerror=null; this.src='./logo-sudi.png';"
             alt="Logo SUDi"
-            class="w-28 sm:w-32 h-auto object-contain drop-shadow-lg"
+            class="w-40 sm:w-48 h-auto object-contain drop-shadow-xl"
           />
         </div>
         <h2 class="font-display text-lg sm:text-xl font-extrabold tracking-wide uppercase">SUMATIF DIGITAL ONLINE</h2>
@@ -289,7 +289,7 @@
         <nav id="sidebar-nav-list" class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto"></nav>
 
         <div class="px-4 py-3.5 border-t border-indigo-800/70 text-[11px] font-medium text-indigo-300/80">
-          &copy; 2026 MA El-Syarief
+          &copy; deni-len
         </div>
       </aside>
 
@@ -349,7 +349,6 @@
             <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Rekapitulasi Rombel &amp; Wali Kelas</h3>
-                <p class="text-[11px] sm:text-xs text-slate-500">Pilih wali kelas dari dropdown data guru; perubahan tersimpan otomatis.</p>
               </div>
             </div>
             <div class="overflow-x-auto">
@@ -768,9 +767,6 @@
               <div>
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#4F46E5]">PAKET UJIAN</div>
                 <h3 class="text-lg font-extrabold text-slate-900 mt-1">Buat Ujian / Soal</h3>
-                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                  Susun soal Pilihan Ganda &amp; Isian (UH 1–8 atau PTS) secara manual maupun import Word (.docx) untuk kelas ini.
-                </p>
               </div>
             </div>
 
@@ -781,9 +777,6 @@
               <div>
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-600">KELOLA SESI</div>
                 <h3 class="text-lg font-extrabold text-slate-900 mt-1">Daftar Ujian &amp; Koreksi</h3>
-                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                  Salin link &amp; token ujian ke WhatsApp, buka/tutup sesi, koreksi jawaban isian manual, dan pantau peserta.
-                </p>
               </div>
             </div>
 
@@ -794,9 +787,6 @@
               <div>
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-violet-600">PENILAIAN</div>
                 <h3 class="text-lg font-extrabold text-slate-900 mt-1">Rekap Nilai Kelas</h3>
-                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                  Lihat akumulasi nilai UH 1–8 &amp; PTS secara otomatis dan unduh rekap nilai dalam format Excel maupun JPG.
-                </p>
               </div>
             </div>
           </div>
@@ -2864,13 +2854,13 @@
 
       if (mode === 'cbt') {
         titleEl.textContent = 'Reset Seluruh Data CBT';
-        descEl.textContent = 'Tindakan ini akan menghapus semua paket ujian dan seluruh nilai hasil ujian siswa. Masukkan password keamanan khusus untuk melanjutkan.';
+        descEl.textContent = 'Tindakan ini akan menghapus semua paket ujian dan seluruh nilai hasil ujian siswa. Masukkan password CBT1992.';
       } else if (mode === 'siswa') {
         titleEl.textContent = 'Reset Seluruh Data Siswa';
-        descEl.textContent = 'Tindakan ini akan mengosongkan seluruh data siswa di semua kelas untuk tahun pelajaran baru. Masukkan password keamanan khusus untuk melanjutkan.';
+        descEl.textContent = 'Tindakan ini akan mengosongkan seluruh data siswa di semua kelas untuk tahun pelajaran baru. Masukkan password SISWA1992.';
       } else {
         titleEl.textContent = 'Reset Semua Pembagian Tugas';
-        descEl.textContent = 'Tindakan ini akan menghapus seluruh daftar penugasan mengajar guru. Masukkan password keamanan khusus untuk melanjutkan.';
+        descEl.textContent = 'Tindakan ini akan menghapus seluruh daftar penugasan mengajar guru. Masukkan password TUGAS1992.';
       }
 
       openModal('modal-reset-khusus');
@@ -4199,15 +4189,21 @@
       recordExamViolation();
     }
 
+    let lastViolationTimestamp = 0;
+
     function recordExamViolation() {
       const sess = APP_STATE.examSession;
       if (!sess || sess.submitted) return;
       const maxV = Number(sess.paket.Batas_Pelanggaran || 3);
       if (maxV <= 0) return;
 
+      const now = Date.now();
+      if (now - lastViolationTimestamp < 1500) return;
+      lastViolationTimestamp = now;
+
       sess.violations++;
       updateViolationBadge();
-
+      
       if (sess.violations >= maxV) {
         Swal.fire({
           icon: 'error',
