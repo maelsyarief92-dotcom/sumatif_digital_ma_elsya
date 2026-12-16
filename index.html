@@ -1854,10 +1854,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyhJNFWLIUzddZ4XLZVkeLQ
     async function apiCall(action, payload = {}, silent = false) {
       if (!silent) showLoader('Menghubungkan ke server...');
       try {
+        const formBody = new URLSearchParams();
+        formBody.append('payload', JSON.stringify({ action, payload }));
+
         const response = await fetch(API_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, ...payload })
+          body: formBody
         });
         const result = await response.json();
         if (!silent) hideLoader();
@@ -1868,7 +1870,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyhJNFWLIUzddZ4XLZVkeLQ
         return { status: 'error', message: err.message };
       }
     }
-
+    
     function showLoader(msg = 'Memproses data...') {
       document.getElementById('loader-text').textContent = msg;
       const el = document.getElementById('global-loader');
