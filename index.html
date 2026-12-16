@@ -134,8 +134,7 @@
   <!-- ===================================================================== -->
   <!-- 2. HALAMAN LOGIN (OPERATOR & GURU) -->
   <!-- ===================================================================== -->
-  <div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#1E1B4B] via-[#2563EB] to-[#1D4ED8]">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-indigo-950/5 border border-slate-200/80 overflow-hidden">
+<div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#1E1B4B] via-[#272363] to-[#312E81]">    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-indigo-950/5 border border-slate-200/80 overflow-hidden">
       <div class="bg-[#1E1B4B] px-7 py-8 text-center text-white relative overflow-hidden">
         <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-indigo-500/20 blur-2xl"></div>
         <div class="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-emerald-500/15 blur-2xl"></div>
@@ -1230,7 +1229,7 @@
           Terima kasih telah menyelesaikan ujian sumatif dengan jujur dan tertib.
         </p>
         <div id="exam-done-score-box" class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
-          <div class="text-[11px] font-bold uppercase text-indigo-500">Skor Pilihan Ganda / Nilai Sementara</div>
+          <div class="text-[11px] font-bold uppercase text-indigo-500">Nilai Akhir (Akumulasi PG &amp; Isian)</div>
           <div id="exam-done-score" class="text-3xl font-extrabold text-[#1E1B4B] mt-1">0</div>
         </div>
         <p class="text-[11px] text-slate-400">Anda dapat menutup halaman browser ini sekarang.</p>
@@ -4384,8 +4383,17 @@
         if (kunci && jawab && kunci === jawab) benarPG++;
       });
 
+      const normalizeJawaban = (val) => String(val || '').trim().replace(/\s+/g, ' ').toLowerCase();
+
+      let benarIsian = 0;
+      isianSoalIndices.forEach(i => {
+        const kunciNorm = normalizeJawaban(sess.soalList[i].Kunci_Jawaban);
+        const jawabNorm = normalizeJawaban(sess.answers[i]);
+        if (kunciNorm && jawabNorm && kunciNorm === jawabNorm) benarIsian++;
+      });
+
       const skorPG = pgSoalIndices.length > 0 ? Math.round((benarPG / pgSoalIndices.length) * 100) : 0;
-      const skorIsian = 0;
+      const skorIsian = isianSoalIndices.length > 0 ? Math.round((benarIsian / isianSoalIndices.length) * 100) : 0;
       const bobotPG = Number(sess.paket.Bobot_PG !== undefined ? sess.paket.Bobot_PG : 100);
       const bobotIsian = Number(sess.paket.Bobot_Isian !== undefined ? sess.paket.Bobot_Isian : 0);
       const nilaiAkhir = Math.round(((skorPG * bobotPG) + (skorIsian * bobotIsian)) / 100);
