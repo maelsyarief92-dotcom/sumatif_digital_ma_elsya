@@ -3036,10 +3036,9 @@
               </div>
             </div>
 
-            <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
-              <button type="button" onclick="salinLinkTokenWA('${escapeHtml(examLink)}', '${escapeHtml(u.Token)}', '${escapeHtml(u.Jenis_Sumatif)}', '${escapeHtml(m ? m.Nama_Mapel : '')}')"
-                class="flex-1 min-w-[130px] py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Salin Link &amp; Token
+           <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+              <button type="button" onclick="salinLinkTokenWA('${escapeHtml(examLink)}', '${escapeHtml(u.Token)}', '${escapeHtml(u.Jenis_Sumatif)}', '${escapeHtml(m ? m.Nama_Mapel : '')}', '${escapeHtml(k ? k.Nama_Kelas : '')}', '${escapeHtml(u.Durasi_Menit || '')}')" class="flex-1 min-w-[130px] py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Salin Link WA
               </button>
               <button type="button" onclick="bukaPanelKoreksi('${u.ID_Ujian}')"
                 class="flex-1 min-w-[120px] py-2 px-3 bg-[#4F46E5] hover:bg-indigo-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
@@ -3060,12 +3059,24 @@
       lucide.createIcons();
     }
 
-    function salinLinkTokenWA(link, token, jenis, mapel) {
-      const msg = `*UJIAN SUMATIF DIGITAL — MA EL-SYARIEF*\nMapel: ${mapel}\nJenis: ${jenis}\nLink Ujian: ${link}\nToken: *${token}*`;
+    function salinLinkTokenWA(link, token, jenis, mapel, kelas = '-', durasi = '-') {
+      const msg = [
+        'UJIAN SUMATIF DIGITAL (SUDi LEN-MA)',
+        'MA El-Syarief',
+        '',
+        `Mapel : ${mapel}`,
+        `Ujian : ${jenis}`,
+        `Kelas : ${kelas}`,
+        `Durasi : ${durasi} Menit`,
+        '',
+        'Silakan buka link berikut untuk mengerjakan:',
+        `${link}`
+      ].join('\n');
+
       navigator.clipboard.writeText(msg).then(() => {
-        Swal.fire({ icon: 'success', title: 'Tersalin!', text: 'Link dan Token ujian siap ditempel ke WhatsApp.', timer: 1500, showConfirmButton: false });
+        Swal.fire({ icon: 'success', title: 'Tersalin!', text: 'Link ujian siap ditempel ke WhatsApp.', timer: 1500, showConfirmButton: false });
       }).catch(() => {
-        Swal.fire({ icon: 'info', title: 'Link & Token Ujian', html: `<textarea class="w-full p-2 border rounded text-xs" rows="4">${msg}</textarea>` });
+        Swal.fire({ icon: 'info', title: 'Link Ujian', html: `<textarea class="w-full p-2 border rounded text-xs" rows="9">${msg}</textarea>` });
       });
     }
 
