@@ -113,15 +113,13 @@
   <!-- ===================================================================== -->
   <div id="splash-screen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-[#1E1B4B] via-[#272363] to-[#312E81] text-white transition-opacity duration-500">
     <div class="relative flex items-center justify-center mb-6">
-      <div class="splash-ring absolute w-28 h-28 rounded-3xl border-2 border-indigo-400/50"></div>
-      <div class="splash-logo-wrap relative w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl flex items-center justify-center p-2.5">
-        <img
-          src="https://raw.githubusercontent.com/deni-len/logo-sudi/main/logo-sudi.png"
-          onerror="this.onerror=null; this.src='./logo-sudi.png';"
-          alt="Logo SUDi"
-          class="w-full h-full object-contain rounded-2xl"
-        />
-      </div>
+      <div class="splash-ring absolute w-36 h-36 rounded-full border-2 border-indigo-400/40"></div>
+      <img
+        src="https://raw.githubusercontent.com/deni-len/logo-sudi/main/logo-sudi.png"
+        onerror="this.onerror=null; this.src='./logo-sudi.png';"
+        alt="Logo SUDi"
+        class="splash-logo-wrap relative w-32 sm:w-36 h-auto object-contain drop-shadow-2xl"
+      />
     </div>
     <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">SUMATIF DIGITAL ONLINE</h1>
     <p class="text-xs sm:text-sm text-indigo-200 mt-1 font-medium tracking-wide">MA EL-SYARIEF</p>
@@ -141,12 +139,12 @@
       <div class="bg-[#1E1B4B] px-7 py-8 text-center text-white relative overflow-hidden">
         <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-indigo-500/20 blur-2xl"></div>
         <div class="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-emerald-500/15 blur-2xl"></div>
-        <div class="relative mx-auto w-20 h-20 rounded-2xl bg-white/10 border border-white/20 p-2 flex items-center justify-center mb-3.5 shadow-lg">
+        <div class="relative mx-auto flex items-center justify-center mb-3.5">
           <img
             src="https://raw.githubusercontent.com/deni-len/logo-sudi/main/logo-sudi.png"
             onerror="this.onerror=null; this.src='./logo-sudi.png';"
             alt="Logo SUDi"
-            class="w-full h-full object-contain rounded-xl"
+            class="w-28 sm:w-32 h-auto object-contain drop-shadow-lg"
           />
         </div>
         <h2 class="font-display text-lg sm:text-xl font-extrabold tracking-wide uppercase">SUMATIF DIGITAL ONLINE</h2>
@@ -485,12 +483,12 @@
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
-                    <th class="py-3.5 px-4 w-12">NO</th>
-                    <th class="py-3.5 px-4 min-w-[230px]">NAMA GURU</th>
-                    <th class="py-3.5 px-4">USERNAME</th>
-                    <th class="py-3.5 px-4">PASSWORD</th>
+                    <th class="py-3.5 px-4 w-12 text-center">NO</th>
+                    <th class="py-3.5 px-4 min-w-[230px] text-left">NAMA GURU</th>
+                    <th class="py-3.5 px-4 text-center">USERNAME</th>
+                    <th class="py-3.5 px-4 text-center">PASSWORD</th>
                     <th class="py-3.5 px-4 text-center">STATUS</th>
-                    <th class="py-3.5 px-5 text-right">AKSI</th>
+                    <th class="py-3.5 px-5 text-center">AKSI</th>
                   </tr>
                 </thead>
                 <tbody id="table-guru-body" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -522,10 +520,10 @@
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
-                    <th class="py-3.5 px-5 w-16">NO</th>
-                    <th class="py-3.5 px-4">NAMA MATA PELAJARAN</th>
-                    <th class="py-3.5 px-5 w-32 text-right">AKSI</th>
+                  <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
+                    <th class="py-3.5 px-4 w-14 text-center">NO</th>
+                    <th class="py-3.5 px-4 text-left">NAMA MATA PELAJARAN</th>
+                    <th class="py-3.5 px-4 w-28 text-center">AKSI</th>
                   </tr>
                 </thead>
                 <tbody id="table-mapel-body" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -1082,8 +1080,8 @@
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr class="bg-[#1E1B4B] text-white font-bold uppercase text-xs whitespace-nowrap">
-                    <th class="py-3 px-3 text-center w-12">No</th>
-                    <th class="py-3 px-3 min-w-[180px]">Nama Siswa</th>
+                    <th class="py-3 px-3 text-center w-12">NO</th>
+                    <th class="py-3 px-3 min-w-[180px] text-left">NAMA SISWA</th>
                     <th class="py-3 px-2 text-center">UH 1</th>
                     <th class="py-3 px-2 text-center">UH 2</th>
                     <th class="py-3 px-2 text-center">UH 3</th>
@@ -1475,38 +1473,66 @@
     // ======================================================================
     // PWA / INSTAL KE LAYAR HP
     // ======================================================================
+    function isAppInstalled() {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function updateInstallButtonVisibility() {
+      const btn = document.getElementById('btn-install-app');
+      if (!btn) return;
+      if (isAppInstalled()) {
+        btn.classList.add('hidden');
+      } else {
+        btn.classList.remove('hidden');
+      }
+    }
+
     (function setupPWAInstallSupport() {
       try {
-        const manifestObj = {
-          name: 'SUMATIF DIGITAL ONLINE — MA El-Syarief',
-          short_name: 'SUDi MA El-Syarief',
-          start_url: './',
-          display: 'standalone',
-          background_color: '#1E1B4B',
-          theme_color: '#1E1B4B',
-          icons: [
-            { src: LOGO_SUDI_URL, sizes: '192x192', type: 'image/png' },
-            { src: LOGO_SUDI_URL, sizes: '512x512', type: 'image/png' }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
+        let link = document.querySelector('link[rel="manifest"]');
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'manifest';
+          document.head.appendChild(link);
+        }
+        link.href = './manifest.json';
+
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          });
+        }
       } catch (e) {}
+      updateInstallButtonVisibility();
     })();
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       APP_STATE.deferredPrompt = e;
+      updateInstallButtonVisibility();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      APP_STATE.deferredPrompt = null;
+      updateInstallButtonVisibility();
     });
 
     async function handleInstallApp() {
+      if (isAppInstalled()) {
+        updateInstallButtonVisibility();
+        return;
+      }
       if (APP_STATE.deferredPrompt) {
         APP_STATE.deferredPrompt.prompt();
-        await APP_STATE.deferredPrompt.userChoice;
+        const choice = await APP_STATE.deferredPrompt.userChoice;
         APP_STATE.deferredPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          updateInstallButtonVisibility();
+        }
         return;
       }
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -1586,6 +1612,7 @@
       document.getElementById('view-workspace').classList.add('hidden');
       document.getElementById('view-workspace').classList.remove('flex');
       document.getElementById('view-exam').classList.add('hidden');
+      updateInstallButtonVisibility();
       lucide.createIcons();
     }
 
@@ -1788,17 +1815,38 @@
       lucide.createIcons();
     }
 
+    function toggleGuruSidebarMapel(idx) {
+      const body = document.getElementById(`guru-sb-mapel-body-${idx}`);
+      const icon = document.getElementById(`guru-sb-mapel-icon-${idx}`);
+      if (!body) return;
+      const willOpen = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !willOpen);
+      if (icon) {
+        icon.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+    }
+
     function buildGuruSidebar() {
       const nav = document.getElementById('sidebar-nav-list');
       const myTgs = APP_STATE.penugasan.filter(p => p.ID_Guru === APP_STATE.user.id);
 
-      const kelasMap = new Map();
+      const mapelGroups = new Map();
       myTgs.forEach(t => {
+        const m = APP_STATE.mapel.find(x => x.ID_Mapel === t.ID_Mapel);
         const k = APP_STATE.kelas.find(c => c.ID_Kelas === t.ID_Kelas);
-        if (k && !kelasMap.has(k.ID_Kelas)) {
-          kelasMap.set(k.ID_Kelas, k);
+        if (!m || !k) return;
+        if (!mapelGroups.has(m.ID_Mapel)) {
+          mapelGroups.set(m.ID_Mapel, { mapel: m, kelasList: [] });
+        }
+        const grp = mapelGroups.get(m.ID_Mapel);
+        if (!grp.kelasList.some(item => item.ID_Kelas === k.ID_Kelas)) {
+          grp.kelasList.push(k);
         }
       });
+
+      const sortedMapelGroups = Array.from(mapelGroups.values()).sort((a, b) =>
+        String(a.mapel.Nama_Mapel || '').localeCompare(String(b.mapel.Nama_Mapel || ''), 'id', { sensitivity: 'base' })
+      );
 
       let html = `
         <button type="button" data-tab-btn="guru-tab-dashboard" onclick="kembaliKeDashboardGuru()"
@@ -1808,18 +1856,36 @@
         </button>
       `;
 
-      if (kelasMap.size > 0) {
-        html += `<div class="pt-3 pb-1 px-3.5 text-[10px] font-extrabold uppercase tracking-widest text-indigo-300/80">KELAS MENGAJAR</div>`;
-        kelasMap.forEach((k) => {
-          const tgsKelas = myTgs.filter(t => t.ID_Kelas === k.ID_Kelas);
-          const firstMapelId = tgsKelas[0] ? tgsKelas[0].ID_Mapel : '';
-          const rincian = getRincianKelasSiswa(k.ID_Kelas);
+      if (sortedMapelGroups.length > 0) {
+        html += `<div class="pt-3 pb-1 px-3.5 text-[10px] font-extrabold uppercase tracking-widest text-indigo-300/80">MATA PELAJARAN ANDA</div>`;
+        sortedMapelGroups.forEach((grp, idx) => {
+          const sortedKelas = [...grp.kelasList].sort((a, b) =>
+            String(a.Nama_Kelas || '').localeCompare(String(b.Nama_Kelas || ''), 'id', { numeric: true, sensitivity: 'base' })
+          );
+
+          const kelasItemsHtml = sortedKelas.map(k => {
+            const rincian = getRincianKelasSiswa(k.ID_Kelas);
+            return `
+              <button type="button" data-mapel-sidebar="${grp.mapel.ID_Mapel}" data-kelas-sidebar="${k.ID_Kelas}"
+                onclick="bukaRuangKelasGuru('${grp.mapel.ID_Mapel}', '${k.ID_Kelas}')"
+                class="sidebar-kelas-btn w-full flex flex-col items-start px-3 py-2 rounded-xl text-indigo-100 hover:bg-indigo-900/70 transition text-left">
+                <span class="text-xs font-bold leading-snug">&bull; ${escapeHtml(k.Nama_Kelas)}</span>
+                <span class="text-[11px] text-indigo-300/90 mt-0.5 pl-2.5">Siswa: ${rincian.total} (L: ${rincian.l} | P: ${rincian.p})</span>
+              </button>
+            `;
+          }).join('');
+
           html += `
-            <button type="button" data-kelas-sidebar="${k.ID_Kelas}" onclick="bukaRuangKelasGuru('${firstMapelId}', '${k.ID_Kelas}')"
-              class="sidebar-kelas-btn w-full flex flex-col items-start px-3.5 py-2.5 rounded-xl text-indigo-100 hover:bg-indigo-900/70 transition text-left">
-              <span class="text-sm font-bold leading-snug">${escapeHtml(k.Nama_Kelas)}</span>
-              <span class="text-[11px] text-indigo-300/90 mt-0.5">Siswa: ${rincian.total} (L: ${rincian.l} | P: ${rincian.p})</span>
-            </button>
+            <div class="space-y-0.5">
+              <button type="button" onclick="toggleGuruSidebarMapel(${idx})"
+                class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-bold text-indigo-100 hover:bg-indigo-900/70 transition text-left">
+                <span class="truncate">${escapeHtml(grp.mapel.Nama_Mapel)}</span>
+                <i id="guru-sb-mapel-icon-${idx}" data-lucide="chevron-down" class="w-4 h-4 text-indigo-300 shrink-0 transition-transform duration-200"></i>
+              </button>
+              <div id="guru-sb-mapel-body-${idx}" class="hidden pl-2 space-y-1">
+                ${kelasItemsHtml}
+              </div>
+            </div>
           `;
         });
       }
@@ -1844,7 +1910,10 @@
 
       document.querySelectorAll('.sidebar-kelas-btn').forEach(btn => {
         const kId = btn.getAttribute('data-kelas-sidebar');
-        const active = (tabId === 'guru-tab-kelas-home' || tabId === 'guru-tab-ujian-list' || tabId === 'guru-tab-editor' || tabId === 'guru-tab-koreksi' || tabId === 'guru-tab-rekap') && (kId === APP_STATE.guruActiveKelasId);
+        const mId = btn.getAttribute('data-mapel-sidebar');
+        const active = (tabId === 'guru-tab-kelas-home' || tabId === 'guru-tab-ujian-list' || tabId === 'guru-tab-editor' || tabId === 'guru-tab-koreksi' || tabId === 'guru-tab-rekap')
+          && (kId === APP_STATE.guruActiveKelasId)
+          && (!mId || mId === APP_STATE.guruActiveMapelId);
         btn.classList.toggle('bg-[#4F46E5]', active);
         btn.classList.toggle('text-white', active);
       });
@@ -2255,7 +2324,11 @@
         return;
       }
 
-      tbody.innerHTML = APP_STATE.guru.map((g, idx) => `
+      const sortedGuru = [...APP_STATE.guru].sort((a, b) =>
+        String(a.Nama_Guru || '').localeCompare(String(b.Nama_Guru || ''), 'id', { sensitivity: 'base' })
+      );
+
+      tbody.innerHTML = sortedGuru.map((g, idx) => `
         <tr class="hover:bg-slate-50/70">
           <td class="py-3 px-4 font-bold text-slate-500">${idx + 1}</td>
           <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(g.Nama_Guru)}</td>
@@ -2368,22 +2441,28 @@
       `).join('');
 
       tempDiv.innerHTML = `
-        <div style="border:2px solid #1e1b4b;border-radius:16px;overflow:hidden;">
-          <div style="background:#1e1b4b;color:#ffffff;padding:18px 22px;display:flex;align-items:center;gap:14px;">
-            <img src="${LOGO_SUDI_URL}" onerror="this.onerror=null;this.src='${LOGO_SUDI_FALLBACK}';" crossorigin="anonymous" style="width:52px;height:52px;object-fit:contain;background:#ffffff;border-radius:12px;padding:4px;" />
-            <div>
-              <div style="font-size:17px;font-weight:800;letter-spacing:0.4px;">DAFTAR AKUN LOGIN GURU — MA EL-SYARIEF</div>
-              <div style="font-size:12px;color:#c7d2fe;margin-top:3px;">Tahun Pelajaran ${escapeHtml(APP_STATE.pengaturan.Tahun_Pelajaran)} • Semester ${escapeHtml(APP_STATE.pengaturan.Semester)}</div>
+        <div style="background:#ffffff;color:#0f172a;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:2px solid #2563eb;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <img src="${LOGO_SUDI_URL}" onerror="this.onerror=null;this.src='${LOGO_SUDI_FALLBACK}';" crossorigin="anonymous" style="height:56px;width:auto;object-fit:contain;display:block;" />
+              <div>
+                <div style="font-size:19px;font-weight:800;letter-spacing:0.3px;color:#0f172a;">DAFTAR AKUN LOGIN GURU — MA EL-SYARIEF</div>
+                <div style="font-size:12px;color:#475569;margin-top:2px;">Sistem Evaluasi &amp; Sumatif Digital Online</div>
+              </div>
+            </div>
+            <div style="text-align:right;font-size:12px;font-weight:700;color:#0f172a;">
+              <div>TP ${escapeHtml(APP_STATE.pengaturan.Tahun_Pelajaran)}</div>
+              <div>Semester ${escapeHtml(APP_STATE.pengaturan.Semester)}</div>
             </div>
           </div>
           <table style="width:100%;border-collapse:collapse;font-size:13px;">
             <thead>
-              <tr style="background:#f1f5f9;color:#334155;text-transform:uppercase;font-size:11px;letter-spacing:0.5px;">
-                <th style="padding:10px 12px;text-align:left;">No</th>
-                <th style="padding:10px 12px;text-align:left;">Nama Guru</th>
-                <th style="padding:10px 12px;text-align:left;">Username</th>
-                <th style="padding:10px 12px;text-align:left;">Password</th>
-                <th style="padding:10px 12px;text-align:center;">Status</th>
+              <tr style="background:#1e1b4b;color:#ffffff;text-transform:uppercase;font-size:11px;letter-spacing:0.4px;">
+                <th style="padding:10px 10px;text-align:center;border:1px solid #1e1b4b;width:48px;">NO</th>
+                <th style="padding:10px 12px;text-align:left;border:1px solid #1e1b4b;">NAMA GURU</th>
+                <th style="padding:10px 10px;text-align:center;border:1px solid #1e1b4b;">USERNAME</th>
+                <th style="padding:10px 10px;text-align:center;border:1px solid #1e1b4b;">PASSWORD</th>
+                <th style="padding:10px 10px;text-align:center;border:1px solid #1e1b4b;">STATUS</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
@@ -2421,7 +2500,11 @@
         return;
       }
 
-      tbody.innerHTML = APP_STATE.mapel.map((m, idx) => `
+      const sortedMapel = [...APP_STATE.mapel].sort((a, b) =>
+        String(a.Nama_Mapel || '').localeCompare(String(b.Nama_Mapel || ''), 'id', { sensitivity: 'base' })
+      );
+
+      tbody.innerHTML = sortedMapel.map((m, idx) => `
         <tr class="hover:bg-slate-50/70">
           <td class="py-3 px-5 font-bold text-slate-500">${idx + 1}</td>
           <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(m.Nama_Mapel)}</td>
@@ -2499,16 +2582,21 @@
       const prevMapel = selMapel ? selMapel.value : '';
 
       if (selGuru) {
-        const aktifGuru = APP_STATE.guru.filter(g => g.Status === 'Aktif');
+        const aktifGuru = APP_STATE.guru
+          .filter(g => g.Status === 'Aktif')
+          .sort((a, b) => String(a.Nama_Guru || '').localeCompare(String(b.Nama_Guru || ''), 'id', { sensitivity: 'base' }));
         selGuru.innerHTML = `<option value="">-- Pilih Guru --</option>` +
           aktifGuru.map(g => `<option value="${g.ID_Guru}">${escapeHtml(g.Nama_Guru)}</option>`).join('');
         if (prevGuru && aktifGuru.some(g => g.ID_Guru === prevGuru)) selGuru.value = prevGuru;
       }
 
       if (selMapel) {
+        const sortedMapelSel = [...APP_STATE.mapel].sort((a, b) =>
+          String(a.Nama_Mapel || '').localeCompare(String(b.Nama_Mapel || ''), 'id', { sensitivity: 'base' })
+        );
         selMapel.innerHTML = `<option value="">-- Pilih Mata Pelajaran --</option>` +
-          APP_STATE.mapel.map(m => `<option value="${m.ID_Mapel}">${escapeHtml(m.Nama_Mapel)}</option>`).join('');
-        if (prevMapel && APP_STATE.mapel.some(m => m.ID_Mapel === prevMapel)) selMapel.value = prevMapel;
+          sortedMapelSel.map(m => `<option value="${m.ID_Mapel}">${escapeHtml(m.Nama_Mapel)}</option>`).join('');
+        if (prevMapel && sortedMapelSel.some(m => m.ID_Mapel === prevMapel)) selMapel.value = prevMapel;
       }
 
       renderPenugasanKelasGrid();
@@ -2648,11 +2736,13 @@
         });
       });
 
-      const entries = Array.from(groupedByGuru.values()).filter(entry => {
-        if (!query) return true;
-        if (entry.guru.Nama_Guru.toLowerCase().includes(query)) return true;
-        return entry.items.some(it => it.mapel.toLowerCase().includes(query) || it.kelas.toLowerCase().includes(query));
-      });
+      const entries = Array.from(groupedByGuru.values())
+        .sort((a, b) => String(a.guru.Nama_Guru || '').localeCompare(String(b.guru.Nama_Guru || ''), 'id', { sensitivity: 'base' }))
+        .filter(entry => {
+          if (!query) return true;
+          if (entry.guru.Nama_Guru.toLowerCase().includes(query)) return true;
+          return entry.items.some(it => it.mapel.toLowerCase().includes(query) || it.kelas.toLowerCase().includes(query));
+        });
 
       const totalFilteredItems = entries.reduce((sum, e) => sum + e.items.length, 0);
       if (badge) badge.textContent = String(query ? totalFilteredItems : APP_STATE.penugasan.length);
@@ -2663,7 +2753,8 @@
       }
 
       container.innerHTML = entries.map((entry, idx) => {
-        const openByDefault = Boolean(query) || idx === 0;
+        entry.items.sort((a, b) => String(a.mapel || '').localeCompare(String(b.mapel || ''), 'id', { sensitivity: 'base' }));
+        const openByDefault = Boolean(query);
         const rowsHtml = entry.items.map(it => `
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
             <div>
@@ -2829,7 +2920,9 @@
         mapelGroups.get(m.ID_Mapel).kelasList.push(k);
       });
 
-      const entries = Array.from(mapelGroups.values());
+      const entries = Array.from(mapelGroups.values()).sort((a, b) =>
+        String(a.mapel.Nama_Mapel || '').localeCompare(String(b.mapel.Nama_Mapel || ''), 'id', { sensitivity: 'base' })
+      );
       tbody.innerHTML = entries.map((grp, idx) => {
         const buttonsHtml = grp.kelasList.map(k => {
           const rincian = getRincianKelasSiswa(k.ID_Kelas);
@@ -3162,10 +3255,6 @@
             <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white space-y-3.5 shadow-2xs">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-3 py-1 rounded-full bg-[#1E1B4B] text-white text-xs font-extrabold">Soal PG No. ${idx + 1}</span>
-                <select data-pg-idx="${idx}" data-pg-field="Kunci_Jawaban"
-                  class="px-3 py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl text-xs font-extrabold">
-                  ${kunciOpts}
-                </select>
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Pertanyaan / Pokok Soal</label>
@@ -3179,6 +3268,13 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 ${opsiInputs}
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-emerald-900">Kunci Jawaban</span>
+                <select data-pg-idx="${idx}" data-pg-field="Kunci_Jawaban"
+                  class="px-3 py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl text-xs font-extrabold">
+                  ${kunciOpts}
+                </select>
               </div>
             </div>
           `;
@@ -3851,52 +3947,66 @@
       tempDiv.style.position = 'fixed';
       tempDiv.style.left = '-9999px';
       tempDiv.style.top = '0';
-      tempDiv.style.width = '1040px';
+      tempDiv.style.width = '1120px';
       tempDiv.style.background = '#ffffff';
-      tempDiv.style.padding = '28px';
+      tempDiv.style.padding = '32px 36px';
       tempDiv.style.fontFamily = 'Inter, sans-serif';
+      tempDiv.style.color = '#0f172a';
 
       const bodyRowsHtml = data.rows.map(r => {
         const scoreTds = data.jenisCols.map(j => {
           const v = r.nilaiPerJenis[j];
-          return `<td style="padding:8px 6px;text-align:center;border:1px solid #cbd5e1;font-weight:600;color:${v === '-' ? '#94a3b8' : '#0f172a'};">${v}</td>`;
+          const isEmpty = v === '-';
+          return `<td style="padding:11px 8px;text-align:center;border:1px solid #cbd5e1;font-weight:${isEmpty ? '600' : '700'};color:${isEmpty ? '#64748b' : '#0f172a'};background:${isEmpty ? '#f8fafc' : '#ffffff'};">${v}</td>`;
         }).join('');
         return `
           <tr>
-            <td style="padding:8px 8px;text-align:center;border:1px solid #cbd5e1;font-weight:700;color:#475569;">${r.no}</td>
-            <td style="padding:8px 10px;border:1px solid #cbd5e1;font-weight:700;color:#0f172a;white-space:nowrap;">${escapeHtml(r.nama)}</td>
+            <td style="padding:11px 10px;text-align:center;border:1px solid #cbd5e1;font-weight:700;color:#0f172a;background:#ffffff;">${r.no}</td>
+            <td style="padding:11px 14px;border:1px solid #cbd5e1;font-weight:700;color:#0f172a;background:#ffffff;white-space:nowrap;">${escapeHtml(r.nama)}</td>
             ${scoreTds}
-            <td style="padding:8px 8px;text-align:center;border:1px solid #cbd5e1;font-weight:800;color:#1e1b4b;background:#eef2ff;">${r.rerata}</td>
+            <td style="padding:11px 10px;text-align:center;border:1px solid #cbd5e1;font-weight:800;color:${r.rerata === '-' ? '#64748b' : '#0f172a'};background:#eef2ff;">${r.rerata}</td>
           </tr>
         `;
       }).join('');
 
       const thColsHtml = data.jenisCols.map(j =>
-        `<th style="padding:9px 6px;text-align:center;border:1px solid #312e81;font-size:11px;">${j}</th>`
+        `<th style="padding:11px 8px;text-align:center;border:1px solid #312e81;font-size:12px;font-weight:800;letter-spacing:0.4px;">${j}</th>`
       ).join('');
 
       tempDiv.innerHTML = `
-        <div style="border:2px solid #1e1b4b;border-radius:16px;overflow:hidden;">
-          <div style="background:#1e1b4b;color:#ffffff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
-            <div style="display:flex;align-items:center;gap:14px;">
-              <img src="${LOGO_SUDI_URL}" onerror="this.onerror=null;this.src='${LOGO_SUDI_FALLBACK}';" crossorigin="anonymous" style="width:54px;height:54px;object-fit:contain;background:#ffffff;border-radius:12px;padding:4px;" />
-              <div>
-                <div style="font-size:17px;font-weight:800;letter-spacing:0.4px;">REKAP NILAI SUMATIF DIGITAL — MA EL-SYARIEF</div>
-                <div style="font-size:12px;color:#c7d2fe;margin-top:3px;">Mapel: <strong>${escapeHtml(data.namaMapel)}</strong> • Kelas: <strong>${escapeHtml(data.namaKelas)}</strong> • Guru: <strong>${escapeHtml(data.namaGuru)}</strong></div>
+        <div style="background:#ffffff;">
+          <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px;">
+            <img src="${LOGO_SUDI_URL}" onerror="this.onerror=null;this.src='${LOGO_SUDI_FALLBACK}';" crossorigin="anonymous" style="height:64px;width:auto;object-fit:contain;display:block;flex-shrink:0;" />
+            <div>
+              <div style="font-size:21px;font-weight:800;letter-spacing:0.3px;color:#0f172a;line-height:1.2;">
+                REKAP NILAI SUMATIF DIGITAL — MA EL-SYARIEF
+              </div>
+              <div style="font-size:13px;font-weight:500;color:#475569;margin-top:3px;">
+                Sistem Evaluasi &amp; Sumatif Digital Online
               </div>
             </div>
-            <div style="text-align:right;font-size:12px;color:#e0e7ff;">
-              <div>Semester ${escapeHtml(data.semester)}</div>
-              <div style="font-weight:700;">TP ${escapeHtml(data.tahunAjaran)}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:14px;border-bottom:2px solid #2563eb;font-size:13px;">
+            <div style="display:grid;grid-template-columns:135px auto;row-gap:6px;column-gap:8px;">
+              <div style="font-weight:700;color:#0f172a;">Mata Pelajaran</div>
+              <div style="font-weight:700;color:#0f172a;">: ${escapeHtml(data.namaMapel)}</div>
+              <div style="font-weight:700;color:#0f172a;">Guru Pengampu</div>
+              <div style="font-weight:700;color:#0f172a;">: ${escapeHtml(data.namaGuru)}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:115px auto;row-gap:6px;column-gap:8px;min-width:250px;">
+              <div style="font-weight:700;color:#0f172a;">Kelas</div>
+              <div style="font-weight:700;color:#0f172a;">: ${escapeHtml(data.namaKelas)}</div>
+              <div style="font-weight:700;color:#0f172a;">Tahun / Semester</div>
+              <div style="font-weight:700;color:#0f172a;">: ${escapeHtml(data.tahunAjaran)} / ${escapeHtml(data.semester)}</div>
             </div>
           </div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:16px;">
             <thead>
-              <tr style="background:#312e81;color:#ffffff;text-transform:uppercase;">
-                <th style="padding:9px 8px;text-align:center;border:1px solid #312e81;width:44px;">No</th>
-                <th style="padding:9px 10px;text-align:left;border:1px solid #312e81;">Nama Siswa</th>
+              <tr style="background:#1e1b4b;color:#ffffff;text-transform:uppercase;">
+                <th style="padding:11px 10px;text-align:center;border:1px solid #1e1b4b;width:54px;font-size:12px;font-weight:800;">NO</th>
+                <th style="padding:11px 14px;text-align:left;border:1px solid #1e1b4b;font-size:12px;font-weight:800;">NAMA SISWA</th>
                 ${thColsHtml}
-                <th style="padding:9px 8px;text-align:center;border:1px solid #312e81;width:68px;">Rerata</th>
+                <th style="padding:11px 10px;text-align:center;border:1px solid #312e81;width:82px;font-size:12px;font-weight:800;">RERATA</th>
               </tr>
             </thead>
             <tbody>${bodyRowsHtml}</tbody>
