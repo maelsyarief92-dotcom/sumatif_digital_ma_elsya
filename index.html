@@ -954,7 +954,62 @@
                 </h3>
                 <p class="text-sm text-slate-500 mt-1">Ketik soal secara langsung (mendukung link gambar Google Drive) atau gunakan Template &amp; Import Word (.docx) di bawah ini.</p>
               </div>
+              <!-- ADD-ON: PANEL BUAT SOAL DENGAN AI -->
+              <div id="ai-soal-addon-box" class="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-[#4F46E5]">Asisten AI (Opsional)</div>
+                    <p class="text-xs text-slate-600">Generate draf PG &amp; Isian otomatis sesuai mapel, kelas, dan jumlah opsi PG aktif.</p>
+                  </div>
+                  <button type="button" id="btn-toggle-ai-panel" onclick="toggleAiSoalPanel()"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#4F46E5] hover:bg-indigo-700 text-white text-xs font-extrabold rounded-xl shadow-sm transition">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Buat dengan AI</span>
+                  </button>
+                </div>
 
+                <div id="ai-soal-panel" class="hidden pt-3 border-t border-indigo-200/70 space-y-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Topik / Materi / Kata Kunci Soal</label>
+                    <textarea id="ai-topik-input" rows="2" placeholder="Contoh: Rukun Iman, hukum bacaan Mad, atau bab ekosistem..."
+                      class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah PG (AI)</label>
+                      <input type="number" id="ai-jml-pg" min="0" max="15" value="5"
+                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Isian (AI)</label>
+                      <input type="number" id="ai-jml-isian" min="0" max="10" value="2"
+                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1">Mode Hasil</label>
+                      <select id="ai-mode-hasil"
+                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800">
+                        <option value="replace">Timpa draf saat ini</option>
+                        <option value="append">Tambah ke akhir draf</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-end gap-2">
+                    <button type="button" onclick="toggleAiSoalPanel(false)"
+                      class="px-3.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl">
+                      Tutup
+                    </button>
+                    <button type="button" id="btn-generate-soal-ai" onclick="handleGenerateSoalAI()"
+                      class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1E1B4B] hover:bg-indigo-950 text-white text-xs font-extrabold rounded-xl shadow-sm transition">
+                      <i data-lucide="wand-2" class="w-4 h-4"></i>
+                      <span>Generate Soal</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
               <div id="section-soal-pg-box" class="hidden space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/70 p-4 rounded-2xl border border-indigo-100">
                   <span id="label-header-pg" class="text-sm font-extrabold uppercase tracking-wider text-[#1E1B4B]">Bagian A: Soal Pilihan Ganda</span>
@@ -4473,6 +4528,130 @@
 
     function escapeAttr(str) {
       return escapeHtml(str);
+    }
+
+    // ======================================================================
+    // ADD-ON: HANDLER BUAT SOAL DENGAN AI (GEMINI VIA CODE.GS)
+    // ======================================================================
+    function toggleAiSoalPanel(forceState) {
+      const panel = document.getElementById('ai-soal-panel');
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      const nextOpen = typeof forceState === 'boolean' ? forceState : isHidden;
+      panel.classList.toggle('hidden', !nextOpen);
+      if (nextOpen && typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    async function handleGenerateSoalAI() {
+      const topikEl = document.getElementById('ai-topik-input');
+      const jmlPgEl = document.getElementById('ai-jml-pg');
+      const jmlIsianEl = document.getElementById('ai-jml-isian');
+      const modeEl = document.getElementById('ai-mode-hasil');
+      const btnEl = document.getElementById('btn-generate-soal-ai');
+
+      const topik = topikEl ? topikEl.value.trim() : '';
+      if (!topik) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Topik Masih Kosong',
+          text: 'Tuliskan topik, materi, atau kata kunci soal terlebih dahulu.',
+          confirmButtonColor: '#4F46E5'
+        });
+        if (topikEl) topikEl.focus();
+        return;
+      }
+
+      const jumlahPG = Math.min(15, Math.max(0, parseInt((jmlPgEl && jmlPgEl.value) || '0', 10)));
+      const jumlahIsian = Math.min(10, Math.max(0, parseInt((jmlIsianEl && jmlIsianEl.value) || '0', 10)));
+      if (jumlahPG === 0 && jumlahIsian === 0) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Jumlah Soal Kosong',
+          text: 'Isi minimal 1 soal PG atau 1 soal Isian untuk di-generate.',
+          confirmButtonColor: '#4F46E5'
+        });
+        return;
+      }
+
+      const opsiPG = Math.min(5, Math.max(3, parseInt((document.getElementById('ujian-opsi-pg') && document.getElementById('ujian-opsi-pg').value) || '4', 10)));
+      const mapelText = (document.getElementById('ujian-mapel-display') && document.getElementById('ujian-mapel-display').value) || '';
+      const kelasText = (document.getElementById('ujian-kelas-display') && document.getElementById('ujian-kelas-display').value) || '';
+      const modeHasil = (modeEl && modeEl.value) || 'replace';
+
+      const payload = {
+        topik: topik,
+        mapel: mapelText,
+        kelas: kelasText,
+        opsi_pg: opsiPG,
+        jumlah_pg: jumlahPG,
+        jumlah_isian: jumlahIsian
+      };
+
+      if (btnEl) btnEl.disabled = true;
+      showLoading('AI sedang menyusun draf soal...');
+      const res = await apiCall('generate_soal_ai', payload);
+      closeLoading();
+      if (btnEl) btnEl.disabled = false;
+
+      if (!res || res.status !== 'success') {
+        Swal.fire({
+          icon: 'error',
+          title: 'Gagal Generate AI',
+          text: (res && res.message) || 'Terjadi kendala saat menghubungi layanan AI.',
+          confirmButtonColor: '#4F46E5'
+        });
+        return;
+      }
+
+      if (typeof syncDraftFromDOM === 'function') {
+        syncDraftFromDOM();
+      }
+
+      const aiPG = Array.isArray(res.pg) ? res.pg : [];
+      const aiIsian = Array.isArray(res.isian) ? res.isian : [];
+
+      const existingPG = Array.isArray(APP_STATE.draftSoalList)
+        ? APP_STATE.draftSoalList.filter(s => s.Tipe_Soal === 'PG')
+        : [];
+      const existingIsian = Array.isArray(APP_STATE.draftSoalList)
+        ? APP_STATE.draftSoalList.filter(s => s.Tipe_Soal === 'Isian')
+        : [];
+
+      const mergedPG = modeHasil === 'append' ? [...existingPG, ...aiPG] : aiPG;
+      const mergedIsian = modeHasil === 'append' ? [...existingIsian, ...aiIsian] : aiIsian;
+
+      APP_STATE.draftSoalList = [...mergedPG, ...mergedIsian];
+
+      const inputJmlPG = document.getElementById('ujian-jml-pg');
+      const inputJmlIsian = document.getElementById('ujian-jml-isian');
+      if (inputJmlPG) inputJmlPG.value = mergedPG.length;
+      if (inputJmlIsian) inputJmlIsian.value = mergedIsian.length;
+
+      const bobotCombo = document.getElementById('ujian-bobot-combo');
+      if (bobotCombo && !bobotCombo.value) {
+        if (mergedPG.length > 0 && mergedIsian.length === 0) {
+          bobotCombo.value = '100-0';
+        } else if (mergedPG.length === 0 && mergedIsian.length > 0) {
+          bobotCombo.value = '0-100';
+        } else if (mergedPG.length > 0 && mergedIsian.length > 0) {
+          bobotCombo.value = '80-20';
+        }
+      }
+
+      if (typeof terapkanPengaturanDanSusunSoal === 'function') {
+        terapkanPengaturanDanSusunSoal(true);
+      }
+
+      toggleAiSoalPanel(false);
+      Swal.fire({
+        icon: 'success',
+        title: 'Draf Soal AI Siap',
+        text: `Berhasil memuat ${aiPG.length} soal PG dan ${aiIsian.length} soal Isian. Silakan periksa sebelum menyimpan.`,
+        timer: 1800,
+        showConfirmButton: false
+      });
     }
   </script>
 </body>
