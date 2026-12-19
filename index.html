@@ -4605,24 +4605,18 @@
         return;
       }
 
-      if (typeof syncDraftFromDOM === 'function') {
-        syncDraftFromDOM();
-      }
-
       const aiPG = Array.isArray(res.pg) ? res.pg : [];
       const aiIsian = Array.isArray(res.isian) ? res.isian : [];
 
-      const existingPG = Array.isArray(APP_STATE.draftSoalList)
+      const existingPG = (modeHasil === 'append' && Array.isArray(APP_STATE.draftSoalList))
         ? APP_STATE.draftSoalList.filter(s => s.Tipe_Soal === 'PG')
         : [];
-      const existingIsian = Array.isArray(APP_STATE.draftSoalList)
+      const existingIsian = (modeHasil === 'append' && Array.isArray(APP_STATE.draftSoalList))
         ? APP_STATE.draftSoalList.filter(s => s.Tipe_Soal === 'Isian')
         : [];
 
       const mergedPG = modeHasil === 'append' ? [...existingPG, ...aiPG] : aiPG;
       const mergedIsian = modeHasil === 'append' ? [...existingIsian, ...aiIsian] : aiIsian;
-
-      APP_STATE.draftSoalList = [...mergedPG, ...mergedIsian];
 
       const inputJmlPG = document.getElementById('ujian-jml-pg');
       const inputJmlIsian = document.getElementById('ujian-jml-isian');
@@ -4640,9 +4634,11 @@
         }
       }
 
-      if (typeof terapkanPengaturanDanSusunSoal === 'function') {
-        terapkanPengaturanDanSusunSoal(true);
-      }
+      APP_STATE.draftSoalList = [...mergedPG, ...mergedIsian];
+      const opsiCount = Math.min(5, Math.max(3, parseInt((document.getElementById('ujian-opsi-pg') && document.getElementById('ujian-opsi-pg').value) || '4', 10)));
+      renderEditorSoalContainers(mergedPG, mergedIsian, opsiCount);
+      document.getElementById('card-susun-soal-wrapper').classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
 
       toggleAiSoalPanel(false);
       Swal.fire({
