@@ -866,6 +866,7 @@
                     <option value="UH 8">UH 8 (Ulangan Harian 8)</option>
                     <option value="PTS">PTS (Penilaian Tengah Semester)</option>
                   </select>
+                  <p id="ujian-jenis-info" class="hidden text-[11px] font-bold text-amber-700 mt-1"></p>
                 </div>
               </div>
 
@@ -3193,7 +3194,14 @@
       document.getElementById('ujian-kelas').value = APP_STATE.guruActiveKelasId;
       document.getElementById('ujian-mapel-display').value = m ? m.Nama_Mapel : '';
       document.getElementById('ujian-kelas-display').value = k ? k.Nama_Kelas : '';
-      document.getElementById('ujian-jenis').value = 'UH 1';
+      const dipakai = APP_STATE.ujian
+        .filter(u =>
+          u.ID_Guru === APP_STATE.user.id &&
+          u.ID_Mapel === APP_STATE.guruActiveMapelId &&
+          u.ID_Kelas === APP_STATE.guruActiveKelasId
+        )
+        .map(u => u.Jenis_Sumatif);
+      syncDropdownJenisSumatif(dipakai, '', false);
       document.getElementById('ujian-durasi').value = 60;
       generateRandomToken();
       document.getElementById('ujian-pelanggaran').value = 3;
@@ -3210,7 +3218,54 @@
 
       switchWorkspaceTab('guru-tab-editor');
     }
+    
+    function syncDropdownJenisSumatif(usedList, selectedValue, isEditMode) {
+      const sel = document.getElementById('ujian-jenis');
+      const infoEl = document.getElementById('ujian-jenis-info');
+      if (!sel) return;
 
+      const allOptions = [
+        { value: 'UH 1', label: 'UH 1 (Ulangan Harian 1)' },
+        { value: 'UH 2', label: 'UH 2 (Ulangan Harian 2)' },
+        { value: 'UH 3', label: 'UH 3 (Ulangan Harian 3)' },
+        { value: 'UH 4', label: 'UH 4 (Ulangan Harian 4)' },
+        { value: 'UH 5', label: 'UH 5 (Ulangan Harian 5)' },
+        { value: 'UH 6', label: 'UH 6 (Ulangan Harian 6)' },
+        { value: 'UH 7', label: 'UH 7 (Ulangan Harian 7)' },
+        { value: 'UH 8', label: 'UH 8 (Ulangan Harian 8)' },
+        { value: 'PTS', label: 'PTS (Penilaian Tengah Semester)' }
+      ];
+
+      const usedSet = new Set((usedList || []).map(v => String(v || '').trim().toUpperCase()));
+      const available = isEditMode
+        ? allOptions
+        : allOptions.filter(opt => !usedSet.has(opt.value.toUpperCase()));
+
+      const finalOptions = available.length ? available : allOptions;
+      sel.innerHTML = finalOptions.map(opt =>
+        `<option value="${opt.value}">${opt.label}</option>`
+      ).join('');
+
+      if (selectedValue && finalOptions.some(opt => opt.value === selectedValue)) {
+        sel.value = selectedValue;
+      } else {
+        sel.value = finalOptions[0].value;
+      }
+
+      if (infoEl) {
+        if (!isEditMode && usedSet.size > 0 && available.length > 0) {
+          infoEl.textContent = `Sudah dibuat: ${Array.from(usedSet).join(', ')}`;
+          infoEl.classList.remove('hidden');
+        } else if (!isEditMode && available.length === 0) {
+          infoEl.textContent = 'Semua jenis (UH 1–8 & PTS) sudah dibuat; pilih manual jika perlu.';
+          infoEl.classList.remove('hidden');
+        } else {
+          infoEl.textContent = '';
+          infoEl.classList.add('hidden');
+        }
+      }
+    }
+    
     function generateRandomToken() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let t = '';
@@ -3238,7 +3293,7 @@
       document.getElementById('ujian-kelas').value = u.ID_Kelas;
       document.getElementById('ujian-mapel-display').value = m ? m.Nama_Mapel : '';
       document.getElementById('ujian-kelas-display').value = k ? k.Nama_Kelas : '';
-      document.getElementById('ujian-jenis').value = u.Jenis_Sumatif || 'UH 1';
+      syncDropdownJenisSumatif([], u.Jenis_Sumatif || 'UH 1', true);
       document.getElementById('ujian-durasi').value = u.Durasi_Menit || 60;
       document.getElementById('ujian-token').value = u.Token || '';
       document.getElementById('ujian-pelanggaran').value = u.Batas_Pelanggaran !== undefined ? u.Batas_Pelanggaran : 3;
