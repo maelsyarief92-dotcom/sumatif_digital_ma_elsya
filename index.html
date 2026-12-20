@@ -2491,14 +2491,19 @@
 
       tempDiv.innerHTML = `
         <div style="background:#ffffff;color:#0f172a;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:2px solid #2563eb;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;background:#1e1b4b;border-bottom:3px solid #f59e0b;border-radius:12px 12px 0 0;margin-bottom:16px;">
             <div style="display:flex;align-items:center;gap:14px;">
               <img src="${LOGO_SUDI_URL}" onerror="this.onerror=null;this.src='${LOGO_SUDI_FALLBACK}';" crossorigin="anonymous" style="height:56px;width:auto;object-fit:contain;display:block;" />
               <div>
-                <div style="font-size:19px;font-weight:800;letter-spacing:0.3px;color:#0f172a;">DAFTAR AKUN LOGIN GURU — MA EL-SYARIEF</div>
-                <div style="font-size:12px;color:#475569;margin-top:2px;">Sistem Evaluasi &amp; Sumatif Digital Online</div>
+                <div style="font-size:19px;font-weight:800;letter-spacing:0.3px;color:#ffffff;">DAFTAR AKUN LOGIN GURU — MA EL-SYARIEF</div>
+                <div style="font-size:12px;color:#e2e8f0;margin-top:2px;">Sistem Evaluasi &amp; Sumatif Digital Online</div>
               </div>
             </div>
+            <div style="text-align:right;font-size:12px;font-weight:700;color:#ffffff;">
+              <div>TP ${escapeHtml(APP_STATE.pengaturan.Tahun_Pelajaran)}</div>
+              <div>Semester ${escapeHtml(APP_STATE.pengaturan.Semester)}</div>
+            </div>
+          </div>
             <div style="text-align:right;font-size:12px;font-weight:700;color:#0f172a;">
               <div>TP ${escapeHtml(APP_STATE.pengaturan.Tahun_Pelajaran)}</div>
               <div>Semester ${escapeHtml(APP_STATE.pengaturan.Semester)}</div>
@@ -4133,13 +4138,13 @@
 
       tempDiv.innerHTML = `
         <div style="background:#ffffff;">
-          <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px;">
+          <div style="display:flex;align-items:center;gap:18px;padding:18px 22px;background:#1e1b4b;border-bottom:3px solid #f59e0b;border-radius:12px 12px 0 0;margin-bottom:16px;">
             <img src="${LOGO_SUDI_URL}" onerror="this.onerror=null;this.src='${LOGO_SUDI_FALLBACK}';" crossorigin="anonymous" style="height:64px;width:auto;object-fit:contain;display:block;flex-shrink:0;" />
             <div>
-              <div style="font-size:21px;font-weight:800;letter-spacing:0.3px;color:#0f172a;line-height:1.2;">
+              <div style="font-size:21px;font-weight:800;letter-spacing:0.3px;color:#ffffff;line-height:1.2;">
                 REKAP NILAI SUMATIF DIGITAL — MA EL-SYARIEF
               </div>
-              <div style="font-size:13px;font-weight:500;color:#475569;margin-top:3px;">
+              <div style="font-size:13px;font-weight:500;color:#e2e8f0;margin-top:3px;">
                 Sistem Evaluasi &amp; Sumatif Digital Online
               </div>
             </div>
