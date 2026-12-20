@@ -2552,9 +2552,12 @@
         }
         const canvas = await html2canvas(tempDiv, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
         const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-        const filename = `Rekap_Nilai_${data.namaKelas}_${data.namaMapel}.jpg`.replace(/\s+/g, '_');
         closeLoading();
-        openPreviewJpgModal(dataUrl, filename, `Kelas ${data.namaKelas} • ${data.namaMapel}`);
+        openPreviewJpgModal(
+          dataUrl,
+          'Akun_Guru_MA_El_Syarief.jpg',
+          `Daftar Akun Guru • TP ${APP_STATE.pengaturan.Tahun_Pelajaran || ''} Semester ${APP_STATE.pengaturan.Semester || ''}`
+        );
       } catch (err) {
         closeLoading();
         Swal.fire({ icon: 'error', title: 'Gagal Export JPG', text: err.message });
@@ -4201,13 +4204,14 @@
 
       document.body.appendChild(tempDiv);
       try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
         const canvas = await html2canvas(tempDiv, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-        const link = document.createElement('a');
-        link.download = `Rekap_Nilai_${data.namaKelas}_${data.namaMapel}.jpg`.replace(/\s+/g, '_');
-        link.href = canvas.toDataURL('image/jpeg', 0.92);
-        link.click();
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        const filename = `Rekap_Nilai_${data.namaKelas}_${data.namaMapel}.jpg`.replace(/\s+/g, '_');
         closeLoading();
-        Swal.fire({ icon: 'success', title: 'Berhasil Diunduh', timer: 1200, showConfirmButton: false });
+        openPreviewJpgModal(dataUrl, filename, `Kelas ${data.namaKelas} • ${data.namaMapel}`);
       } catch (err) {
         closeLoading();
         Swal.fire({ icon: 'error', title: 'Gagal Export JPG', text: err.message });
