@@ -3045,6 +3045,43 @@
       renderDaftarUjianGuru();
     }
 
+    async function handleToggleStatusUjian(idUjian, targetStatus, btnEl) {
+      if (!idUjian) return;
+
+      const prevText = btnEl ? btnEl.textContent.trim() : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Menyimpan...';
+      }
+
+      const res = await apiCall('toggle_status_ujian', {
+        idUjian: idUjian,
+        status: targetStatus
+      });
+
+      if (!res || res.status !== 'success') {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = prevText || 'Aktif';
+        }
+        Swal.fire({
+          icon: 'error',
+          title: 'Gagal Mengubah Status',
+          text: (res && res.message) || 'Status ujian gagal diperbarui.',
+          confirmButtonColor: '#4F46E5'
+        });
+        return;
+      }
+
+      const statusBaru = res.statusUjian || targetStatus;
+      const item = (APP_STATE.ujian || []).find(u => u.ID_Ujian === idUjian);
+      if (item) {
+        item.Status = statusBaru;
+      }
+
+      renderDaftarUjianGuru();
+    }
+
     function renderDaftarUjianGuru() {
       const container = document.getElementById('guru-ujian-list');
       const list = APP_STATE.ujian.filter(u =>
@@ -3080,7 +3117,11 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-3 py-1 rounded-full bg-indigo-50 text-[#4F46E5] text-xs font-extrabold">${escapeHtml(u.Jenis_Sumatif)}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${isAktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${escapeHtml(u.Status)}</span>
+                <button type="button" onclick="handleToggleStatusUjian('${escapeAttr(u.ID_Ujian)}', '${isAktif ? 'Nonaktif' : 'Aktif'}', this)"
+                  title="Klik untuk mengaktifkan / menonaktifkan ujian"
+                  class="px-3 py-1 rounded-full text-xs font-extrabold border transition cursor-pointer ${isAktif ? 'bg-emerald-100 text-emerald-700 border-emerald-300 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 border-rose-300 hover:bg-rose-200'}">
+                  ${isAktif ? 'Aktif' : 'Nonaktif'}
+                </button>
               </div>
               <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(m ? m.Nama_Mapel : '')} — ${escapeHtml(k ? k.Nama_Kelas : '')}</h3>
               <div class="flex flex-wrap gap-2 text-xs text-slate-600 font-semibold">
