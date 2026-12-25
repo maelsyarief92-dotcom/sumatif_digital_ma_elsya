@@ -3137,7 +3137,13 @@
         const m = APP_STATE.mapel.find(x => x.ID_Mapel === u.ID_Mapel);
         const k = APP_STATE.kelas.find(x => x.ID_Kelas === u.ID_Kelas);
         const examLink = `${baseUrl}?ujian=${encodeURIComponent(u.ID_Ujian)}`;
-        const pesertaCount = APP_STATE.hasil.filter(h => h.ID_Ujian === u.ID_Ujian).length;
+        const selesaiIds = new Set(
+          (APP_STATE.hasil || [])
+            .filter(h => h.ID_Ujian === u.ID_Ujian)
+            .map(h => h.ID_Siswa)
+        );
+        const pesertaCount = selesaiIds.size;
+        const totalSiswaKelas = (APP_STATE.siswa || []).filter(s => s.ID_Kelas === u.ID_Kelas).length;
         const isAktif = u.Status === 'Aktif';
 
         return `
@@ -3156,7 +3162,7 @@
                 <span class="px-2.5 py-1 rounded-lg bg-slate-100">Token: <strong class="font-mono text-indigo-800">${escapeHtml(u.Token)}</strong></span>
                 <span class="px-2.5 py-1 rounded-lg bg-slate-100">Durasi: <strong>${u.Durasi_Menit} mnt</strong></span>
                 <span class="px-2.5 py-1 rounded-lg bg-slate-100">PG: <strong>${u.Jml_PG}</strong> (${u.Bobot_PG}%) • Isian: <strong>${u.Jml_Isian}</strong> (${u.Bobot_Isian}%)</span>
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800">Peserta: <strong>${pesertaCount}</strong></span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800">Selesai: <strong>${pesertaCount}</strong> | <strong>${totalSiswaKelas}</strong></span>
               </div>
             </div>
 
