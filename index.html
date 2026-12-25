@@ -10,7 +10,7 @@
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- SweetAlert2 -->
@@ -2540,7 +2540,7 @@
       tempDiv.style.width = '820px';
       tempDiv.style.background = '#ffffff';
       tempDiv.style.padding = '28px';
-      tempDiv.style.fontFamily = 'Inter, sans-serif';
+      tempDiv.style.fontFamily = "'Inter', 'Noto Naskh Arabic', sans-serif";
 
       const sortedGuru = [...APP_STATE.guru].sort((a, b) =>
         String(a.Nama_Guru || '').localeCompare(String(b.Nama_Guru || ''), 'id', { sensitivity: 'base' })
@@ -3943,152 +3943,6 @@
       lucide.createIcons();
     }
 let REVIEW_HASIL_CTX = null;
-    function isOpsiPendekUntukGrid(soal, letters) {
-      const opsiTexts = letters.map(L => String((soal && soal['Opsi_' + L]) || '').trim());
-      if (!opsiTexts.some(Boolean)) return false;
-      const maxLen = Math.max(...opsiTexts.map(t => t.length));
-      return maxLen <= 36;
-    }
-
-    function isSoalLebarDuaKolom(soal, letters) {
-      const q = String((soal && soal.Pertanyaan) || '').trim();
-      const hasImg = Boolean(soal && String(soal.Gambar_URL || '').trim());
-      if (hasImg) return true;
-      if (q.length > 165) return true;
-      if (soal && soal.Tipe_Soal === 'Isian' && q.length > 110) return true;
-      const opsiTexts = letters.map(L => String((soal && soal['Opsi_' + L]) || '').trim());
-      return opsiTexts.some(t => t.length > 95);
-    }
-
-    function renderExportBadge(text, bg, color) {
-      return `
-        <span style="display:inline-table;height:22px;border-collapse:collapse;border-radius:999px;background:${bg};color:${color};vertical-align:middle;">
-          <span style="display:table-cell;padding:0 9px;vertical-align:middle;font-size:10px;font-weight:800;line-height:1;white-space:nowrap;">${escapeHtml(text)}</span>
-        </span>
-      `;
-    }
-
-    function renderExportLetterBox(letter, bg, color, border = 'none') {
-      return `
-        <span style="display:inline-table;width:22px;height:22px;border-collapse:collapse;border-radius:6px;background:${bg};color:${color};border:${border};table-layout:fixed;vertical-align:middle;">
-          <span style="display:table-cell;width:22px;height:22px;text-align:center;vertical-align:middle;font-size:11px;font-weight:800;line-height:1;">${escapeHtml(letter)}</span>
-        </span>
-      `;
-    }
-
-    function buildExportReviewCardsHtml(soalList, pgAnsMap, isianAnsArr, koreksiArr, opsiCount) {
-      const pgSoal = soalList.filter(x => x.Tipe_Soal === 'PG');
-      const isianSoal = soalList.filter(x => x.Tipe_Soal === 'Isian');
-      const letters = ['A', 'B', 'C', 'D', 'E'].slice(0, opsiCount);
-      const norm = v => String(v || '').trim().replace(/\s+/g, ' ').toLowerCase();
-
-      const cards = [];
-      let noUrut = 1;
-
-      pgSoal.forEach((soal, i) => {
-        const kunci = String(soal.Kunci_Jawaban || '').trim().toUpperCase();
-        const jawab = String(pgAnsMap[i + 1] || '').trim().toUpperCase();
-        const isBenar = Boolean(kunci && jawab && kunci === jawab);
-        const directImg = convertDriveUrlToDirect(soal.Gambar_URL);
-        const spanFull = isSoalLebarDuaKolom(soal, letters);
-        const opsiGrid = isOpsiPendekUntukGrid(soal, letters);
-
-        const opsiRows = letters.map(L => {
-          const textOpsi = soal['Opsi_' + L] || '-';
-          const isKey = kunci === L;
-          const isChosen = jawab === L;
-
-          let boxStyle = 'background:#f8fafc;border:1px solid #e2e8f0;color:#334155;';
-          let letterBg = '#ffffff';
-          let letterColor = '#334155';
-          let letterBorder = '1px solid #cbd5e1';
-
-          if (isKey) {
-            boxStyle = 'background:#ecfdf5;border:1px solid #6ee7b7;color:#064e3b;font-weight:700;';
-            letterBg = '#059669';
-            letterColor = '#ffffff';
-            letterBorder = 'none';
-          } else if (isChosen) {
-            boxStyle = 'background:#fff1f2;border:1px solid #fda4af;color:#881337;font-weight:700;';
-            letterBg = '#e11d48';
-            letterColor = '#ffffff';
-            letterBorder = 'none';
-          }
-
-          return `
-            <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;font-size:12px;${boxStyle}">
-              ${renderExportLetterBox(L, letterBg, letterColor, letterBorder)}
-              <span style="flex:1;line-height:1.3;word-break:break-word;">${escapeHtml(textOpsi)}</span>
-            </div>
-          `;
-        }).join('');
-
-        const opsiContainerStyle = opsiGrid
-          ? 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;'
-          : 'display:flex;flex-direction:column;gap:6px;';
-
-        const statusBadge = isBenar
-          ? renderExportBadge('Benar', '#d1fae5', '#065f46')
-          : renderExportBadge('Salah', '#ffe4e6', '#be123c');
-
-        cards.push(`
-          <div style="${spanFull ? 'grid-column:1 / -1;' : ''}padding:13px 14px;border-radius:14px;border:1px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                ${renderExportBadge('No. ' + (noUrut++), '#1e1b4b', '#ffffff')}
-                ${renderExportBadge('PG', '#eef2ff', '#4f46e5')}
-              </div>
-              ${statusBadge}
-            </div>
-            <div style="font-size:13px;font-weight:600;color:#0f172a;white-space:pre-line;line-height:1.45;">${escapeHtml(soal.Pertanyaan || '')}</div>
-            ${directImg ? `<img src="${escapeAttr(directImg)}" alt="Gambar Soal" style="max-height:180px;border-radius:10px;border:1px solid #e2e8f0;object-fit:contain;" />` : ''}
-            <div style="${opsiContainerStyle}">${opsiRows}</div>
-          </div>
-        `);
-      });
-
-      isianSoal.forEach((soal, j) => {
-        const kunci = String(soal.Kunci_Jawaban || '').trim();
-        const jawab = String(isianAnsArr[j] || '').trim();
-        const isBenar = koreksiArr.length > j
-          ? Boolean(koreksiArr[j])
-          : Boolean(kunci && jawab && norm(kunci) === norm(jawab));
-        const directImg = convertDriveUrlToDirect(soal.Gambar_URL);
-        const spanFull = isSoalLebarDuaKolom(soal, letters);
-
-        const statusBadge = isBenar
-          ? renderExportBadge('Benar', '#d1fae5', '#065f46')
-          : renderExportBadge('Salah', '#ffe4e6', '#be123c');
-
-        cards.push(`
-          <div style="${spanFull ? 'grid-column:1 / -1;' : ''}padding:13px 14px;border-radius:14px;border:1px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                ${renderExportBadge('No. ' + (noUrut++), '#1e1b4b', '#ffffff')}
-                ${renderExportBadge('Isian', '#ecfdf5', '#047857')}
-              </div>
-              ${statusBadge}
-            </div>
-            <div style="font-size:13px;font-weight:600;color:#0f172a;white-space:pre-line;line-height:1.45;">${escapeHtml(soal.Pertanyaan || '')}</div>
-            ${directImg ? `<img src="${escapeAttr(directImg)}" alt="Gambar Soal" style="max-height:180px;border-radius:10px;border:1px solid #e2e8f0;object-fit:contain;" />` : ''}
-            <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
-              <div style="padding:8px 10px;border-radius:10px;${isBenar ? 'background:#ecfdf5;border:1px solid #6ee7b7;color:#064e3b;' : 'background:#fff1f2;border:1px solid #fda4af;color:#881337;'}">
-                <span style="font-weight:800;">Jawaban Siswa:</span>
-                <span style="font-weight:600;margin-left:4px;">${escapeHtml(jawab || '(Tidak menjawab)')}</span>
-              </div>
-              <div style="padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;color:#1e293b;">
-                <span style="font-weight:800;color:#065f46;">Kunci / Acuan:</span>
-                <span style="font-weight:600;margin-left:4px;">${escapeHtml(kunci || '-')}</span>
-              </div>
-            </div>
-          </div>
-        `);
-      });
-
-      return cards.length
-        ? cards.join('')
-        : `<div style="grid-column:1 / -1;padding:24px;text-align:center;font-size:13px;color:#94a3b8;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;">Detail soal atau jawaban belum tersedia.</div>`;
-    }
     function getPeriodeExportReview(u) {
       const cfg = (APP_STATE && APP_STATE.pengaturan) || {};
       const tahunAjaran =
@@ -4294,8 +4148,8 @@ let REVIEW_HASIL_CTX = null;
       const letters = ['A', 'B', 'C', 'D', 'E'].slice(0, opsiCount);
       const norm = v => String(v || '').trim().replace(/\s+/g, ' ').toLowerCase();
 
-      const pillLift = 'display:inline-block;transform:translateY(-2px);line-height:1.15;';
-      const letterLift = 'display:inline-block;transform:translateY(-2px);line-height:1;';
+      const hasArabic = txt => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(String(txt || ''));
+      const pillStyle = 'padding:5px 10px;border-radius:999px;font-size:10px;font-weight:800;line-height:1.4;display:inline-flex;align-items:center;';
 
       const cards = [];
       let noUrut = 1;
@@ -4307,11 +4161,13 @@ let REVIEW_HASIL_CTX = null;
         const directImg = convertDriveUrlToDirect(soal.Gambar_URL);
         const spanFull = isSoalLebarDuaKolom(soal, letters);
         const opsiGrid = isOpsiPendekUntukGrid(soal, letters);
+        const qIsArabic = hasArabic(soal.Pertanyaan);
 
         const opsiRows = letters.map(L => {
           const textOpsi = soal['Opsi_' + L] || '-';
           const isKey = kunci === L;
           const isChosen = jawab === L;
+          const optIsArabic = hasArabic(textOpsi);
 
           let boxStyle = 'background:#f8fafc;border:1px solid #e2e8f0;color:#334155;';
           let badgeStyle = 'background:#ffffff;border:1px solid #cbd5e1;color:#334155;';
@@ -4320,36 +4176,42 @@ let REVIEW_HASIL_CTX = null;
           if (isKey) {
             boxStyle = 'background:#ecfdf5;border:1px solid #6ee7b7;color:#064e3b;font-weight:700;';
             badgeStyle = 'background:#059669;color:#ffffff;';
-            tagHtml = `<span style="font-size:10px;font-weight:800;color:#047857;white-space:nowrap;flex-shrink:0;"><span style="${pillLift}">${isChosen ? 'Jawaban & Kunci' : 'Kunci'}</span></span>`;
+            if (!isChosen) {
+              tagHtml = `<span style="font-size:10px;font-weight:800;color:#047857;white-space:nowrap;flex-shrink:0;line-height:1.4;">Kunci</span>`;
+            }
           } else if (isChosen) {
             boxStyle = 'background:#fff1f2;border:1px solid #fda4af;color:#881337;font-weight:700;';
             badgeStyle = 'background:#e11d48;color:#ffffff;';
-            tagHtml = `<span style="font-size:10px;font-weight:800;color:#be123c;white-space:nowrap;flex-shrink:0;"><span style="${pillLift}">Jawaban Siswa</span></span>`;
           }
 
+          const optPad = optIsArabic ? 'padding:10px 12px;' : 'padding:8px 10px;';
+          const optLine = optIsArabic ? 'line-height:1.95;' : 'line-height:1.45;';
+
           return `
-            <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;font-size:12px;${boxStyle}">
-              <span style="width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;${badgeStyle}"><span style="${letterLift}">${L}</span></span>
-              <span style="flex:1;line-height:1.3;word-break:break-word;"><span style="${pillLift}">${escapeHtml(textOpsi)}</span></span>
+            <div style="display:flex;align-items:center;gap:8px;${optPad}border-radius:10px;font-size:12px;${boxStyle}">
+              <span style="width:24px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;line-height:1.2;${badgeStyle}">${L}</span>
+              <span style="flex:1;${optLine}word-break:break-word;">${escapeHtml(textOpsi)}</span>
               ${tagHtml}
             </div>
           `;
         }).join('');
 
         const opsiContainerStyle = opsiGrid
-          ? 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;'
-          : 'display:flex;flex-direction:column;gap:6px;';
+          ? 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;'
+          : 'display:flex;flex-direction:column;gap:8px;';
+
+        const qLineHeight = qIsArabic ? 'line-height:2.0;' : 'line-height:1.55;';
 
         cards.push(`
-          <div style="${spanFull ? 'grid-column:1 / -1;' : ''}padding:13px 14px;border-radius:14px;border:1px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;gap:8px;">
+          <div style="${spanFull ? 'grid-column:1 / -1;' : ''}padding:14px 15px 16px 15px;border-radius:14px;border:1px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;gap:10px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span style="padding:3px 9px 6px 9px;border-radius:999px;background:#1e1b4b;color:#ffffff;font-size:10px;font-weight:800;"><span style="${pillLift}">No. ${noUrut++}</span></span>
-                <span style="padding:3px 8px 6px 8px;border-radius:999px;background:#eef2ff;color:#4f46e5;font-size:10px;font-weight:800;"><span style="${pillLift}">PG</span></span>
+                <span style="${pillStyle}background:#1e1b4b;color:#ffffff;">No. ${noUrut++}</span>
+                <span style="${pillStyle}background:#eef2ff;color:#4f46e5;">PG</span>
               </div>
-              <span style="padding:3px 9px 6px 9px;border-radius:999px;font-size:10px;font-weight:800;${isBenar ? 'background:#d1fae5;color:#065f46;' : 'background:#ffe4e6;color:#be123c;'}"><span style="${pillLift}">${isBenar ? 'Benar' : 'Salah'}</span></span>
+              <span style="${pillStyle}${isBenar ? 'background:#d1fae5;color:#065f46;' : 'background:#ffe4e6;color:#be123c;'}">${isBenar ? 'Benar' : 'Salah'}</span>
             </div>
-            <div style="font-size:13px;font-weight:600;color:#0f172a;white-space:pre-line;line-height:1.45;">${escapeHtml(soal.Pertanyaan || '')}</div>
+            <div style="font-size:13px;font-weight:600;color:#0f172a;white-space:pre-line;${qLineHeight}padding:2px 0 4px 0;">${escapeHtml(soal.Pertanyaan || '')}</div>
             ${directImg ? `<img src="${escapeAttr(directImg)}" alt="Gambar Soal" style="max-height:180px;border-radius:10px;border:1px solid #e2e8f0;object-fit:contain;" />` : ''}
             <div style="${opsiContainerStyle}">${opsiRows}</div>
           </div>
@@ -4364,24 +4226,27 @@ let REVIEW_HASIL_CTX = null;
           : Boolean(kunci && jawab && norm(kunci) === norm(jawab));
         const directImg = convertDriveUrlToDirect(soal.Gambar_URL);
         const spanFull = isSoalLebarDuaKolom(soal, letters);
+        const qIsArabic = hasArabic(soal.Pertanyaan);
+        const jIsArabic = hasArabic(jawab);
+        const kIsArabic = hasArabic(kunci);
 
         cards.push(`
-          <div style="${spanFull ? 'grid-column:1 / -1;' : ''}padding:13px 14px;border-radius:14px;border:1px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;gap:8px;">
+          <div style="${spanFull ? 'grid-column:1 / -1;' : ''}padding:14px 15px 16px 15px;border-radius:14px;border:1px solid #cbd5e1;background:#ffffff;display:flex;flex-direction:column;gap:10px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span style="padding:3px 9px 6px 9px;border-radius:999px;background:#1e1b4b;color:#ffffff;font-size:10px;font-weight:800;"><span style="${pillLift}">No. ${noUrut++}</span></span>
-                <span style="padding:3px 8px 6px 8px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:10px;font-weight:800;"><span style="${pillLift}">Isian</span></span>
+                <span style="${pillStyle}background:#1e1b4b;color:#ffffff;">No. ${noUrut++}</span>
+                <span style="${pillStyle}background:#ecfdf5;color:#047857;">Isian</span>
               </div>
-              <span style="padding:3px 9px 6px 9px;border-radius:999px;font-size:10px;font-weight:800;${isBenar ? 'background:#d1fae5;color:#065f46;' : 'background:#ffe4e6;color:#be123c;'}"><span style="${pillLift}">${isBenar ? 'Benar' : 'Salah'}</span></span>
+              <span style="${pillStyle}${isBenar ? 'background:#d1fae5;color:#065f46;' : 'background:#ffe4e6;color:#be123c;'}">${isBenar ? 'Benar' : 'Salah'}</span>
             </div>
-            <div style="font-size:13px;font-weight:600;color:#0f172a;white-space:pre-line;line-height:1.45;">${escapeHtml(soal.Pertanyaan || '')}</div>
+            <div style="font-size:13px;font-weight:600;color:#0f172a;white-space:pre-line;${qIsArabic ? 'line-height:2.0;' : 'line-height:1.55;'}padding:2px 0 4px 0;">${escapeHtml(soal.Pertanyaan || '')}</div>
             ${directImg ? `<img src="${escapeAttr(directImg)}" alt="Gambar Soal" style="max-height:180px;border-radius:10px;border:1px solid #e2e8f0;object-fit:contain;" />` : ''}
-            <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
-              <div style="padding:8px 10px;border-radius:10px;${isBenar ? 'background:#ecfdf5;border:1px solid #6ee7b7;color:#064e3b;' : 'background:#fff1f2;border:1px solid #fda4af;color:#881337;'}">
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+              <div style="padding:${jIsArabic ? '10px 12px' : '8px 11px'};border-radius:10px;${jIsArabic ? 'line-height:1.95;' : 'line-height:1.5;'}${isBenar ? 'background:#ecfdf5;border:1px solid #6ee7b7;color:#064e3b;' : 'background:#fff1f2;border:1px solid #fda4af;color:#881337;'}">
                 <span style="font-weight:800;">Jawaban Siswa:</span>
                 <span style="font-weight:600;margin-left:4px;">${escapeHtml(jawab || '(Tidak menjawab)')}</span>
               </div>
-              <div style="padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;color:#1e293b;">
+              <div style="padding:${kIsArabic ? '10px 12px' : '8px 11px'};border-radius:10px;${kIsArabic ? 'line-height:1.95;' : 'line-height:1.5;'}background:#f8fafc;border:1px solid #e2e8f0;color:#1e293b;">
                 <span style="font-weight:800;color:#065f46;">Kunci / Acuan:</span>
                 <span style="font-weight:600;margin-left:4px;">${escapeHtml(kunci || '-')}</span>
               </div>
@@ -4407,7 +4272,7 @@ let REVIEW_HASIL_CTX = null;
       tempDiv.style.width = '1180px';
       tempDiv.style.background = '#ffffff';
       tempDiv.style.padding = '28px 32px';
-      tempDiv.style.fontFamily = 'Inter, sans-serif';
+      tempDiv.style.fontFamily = "'Inter', 'Noto Naskh Arabic', sans-serif";
       tempDiv.style.color = '#0f172a';
 
       const thLift = 'display:inline-block;transform:translateY(-2px);line-height:1.2;';
@@ -4472,13 +4337,7 @@ let REVIEW_HASIL_CTX = null;
               </tr>
             </tbody>
           </table>
-              <tr>
-                <td style="padding:8px 12px 15px 12px;text-align:center;vertical-align:middle;font-weight:800;font-size:15px;color:#0f172a;background:#ffffff;border-left:1px solid #cbd5e1;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;"><span style="${thLift}">${escapeHtml(String(ctx.skorPG))}</span></td>
-                <td style="padding:8px 12px 15px 12px;text-align:center;vertical-align:middle;font-weight:800;font-size:15px;color:#0f172a;background:#ffffff;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;"><span style="${thLift}">${escapeHtml(String(ctx.skorIsian))}</span></td>
-                <td style="padding:8px 12px 15px 12px;text-align:center;vertical-align:middle;font-weight:800;font-size:16px;color:#1e1b4b;background:#eef2ff;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;"><span style="${thLift}">${escapeHtml(String(ctx.nilaiAkhir))}</span></td>
-              </tr>
-            </tbody>
-          </table>
+
         </div>
       `;
 
@@ -4761,7 +4620,7 @@ let REVIEW_HASIL_CTX = null;
       tempDiv.style.width = '1180px';
       tempDiv.style.background = '#ffffff';
       tempDiv.style.padding = '32px 36px';
-      tempDiv.style.fontFamily = 'Inter, sans-serif';
+      tempDiv.style.fontFamily = "'Inter', 'Noto Naskh Arabic', sans-serif";
       tempDiv.style.color = '#0f172a';
 
       const cellPad = 'padding:5px 6px 13px 6px;';
