@@ -1081,6 +1081,7 @@
                     <th class="py-3.5 px-3 text-center w-12">Absen</th>
                     <th class="py-3.5 px-3">Nama Siswa</th>
                     <th class="py-3.5 px-3 text-center">Status</th>
+                    <th class="py-3.5 px-3 text-center">Review</th>
                     <th class="py-3.5 px-3 text-center">Pelanggaran</th>
                     <th class="py-3.5 px-3 text-center">Skor PG</th>
                     <th class="py-3.5 px-3 text-center">Skor Isian</th>
@@ -1435,7 +1436,6 @@
       </div>
     </div>
   </div>
-
   <!-- MODAL RESET KHUSUS DENGAN PASSWORD -->
   <div id="modal-reset-khusus" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
     <form onsubmit="submitResetKhusus(event)" class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
@@ -1470,6 +1470,32 @@
       <div id="review-soal-body" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
       <div class="border-t border-slate-100 pt-3 flex justify-end">
         <button type="button" onclick="closeModal('modal-review-soal')" class="px-5 py-2.5 bg-[#1E1B4B] hover:bg-indigo-950 text-white text-xs font-extrabold rounded-xl">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL REVIEW HASIL UJIAN SISWA -->
+  <div id="modal-review-hasil-siswa" class="fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-3xl rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="review-hasil-title" class="text-lg font-extrabold text-slate-900">Review Hasil Siswa</h3>
+          <p id="review-hasil-subtitle" class="text-xs text-slate-500">Jawaban siswa, kunci, dan status koreksi</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-review-hasil-siswa')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="review-hasil-body" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
+      <div class="border-t border-slate-100 pt-3 flex items-center justify-end gap-2">
+        <button type="button" onclick="exportReviewHasilSiswaToJPG()"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#4F46E5] hover:bg-indigo-700 text-white text-xs font-extrabold rounded-xl shadow-sm transition">
+          <i data-lucide="image" class="w-4 h-4"></i>
+          <span>Download JPG</span>
+        </button>
+        <button type="button" onclick="closeModal('modal-review-hasil-siswa')"
+          class="px-5 py-2.5 bg-[#1E1B4B] hover:bg-indigo-950 text-white text-xs font-extrabold rounded-xl transition">
           Tutup
         </button>
       </div>
@@ -3876,6 +3902,7 @@
               <td class="py-3 px-3 text-center">-</td>
               <td class="py-3 px-3 text-center">-</td>
               <td class="py-3 px-3 text-center">-</td>
+              <td class="py-3 px-3 text-center">-</td>
             </tr>
           `;
         }
@@ -3886,6 +3913,13 @@
             <td class="py-3 px-3 text-center font-bold text-slate-500">${s.No_Absen}</td>
             <td class="py-3 px-3 font-bold text-slate-900">${escapeHtml(s.Nama_Siswa)}</td>
             <td class="py-3 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">${escapeHtml(h.Status || 'Selesai')}</span></td>
+            <td class="py-3 px-3 text-center">
+              <button type="button" onclick="openModalReviewHasilSiswa('${escapeAttr(h.ID_Hasil)}')"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-[#4F46E5] border border-indigo-200 text-xs font-extrabold transition cursor-pointer">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>Review</span>
+              </button>
+            </td>
             <td class="py-3 px-3 text-center font-bold ${Number(h.Pelanggaran) > 0 ? 'text-rose-600' : 'text-slate-500'}">${h.Pelanggaran || 0}</td>
             <td class="py-3 px-3 text-center font-bold text-slate-800">${h.Skor_PG}</td>
             <td class="py-3 px-3 text-center font-bold text-slate-800">${h.Skor_Isian}</td>
@@ -3908,7 +3942,272 @@
       }).join('');
       lucide.createIcons();
     }
+let REVIEW_HASIL_CTX = null;
 
+    function getPeriodeExportReview(u) {
+      const cfg = (APP_STATE && APP_STATE.pengaturan) || {};
+      const tahunAjaran =
+        (u && (u.Tahun_Ajaran || u.Tahun_Pelajaran)) ||
+        cfg.Tahun_Pelajaran ||
+        cfg.Tahun_Ajaran ||
+        '2026/2027';
+      const semester =
+        (u && u.Semester) ||
+        cfg.Semester ||
+        'Genap';
+      return {
+        tahunAjaran: String(tahunAjaran).trim() || '2026/2027',
+        semester: String(semester).trim() || 'Genap'
+      };
+    }
+
+    async function openModalReviewHasilSiswa(idHasil) {
+      const h = (APP_STATE.hasil || []).find(item => item.ID_Hasil === idHasil);
+      if (!h) return;
+      const u = (APP_STATE.ujian || []).find(item => item.ID_Ujian === h.ID_Ujian);
+      if (!u) return;
+
+      const s = (APP_STATE.siswa || []).find(item => item.ID_Siswa === h.ID_Siswa);
+      const m = (APP_STATE.mapel || []).find(x => x.ID_Mapel === u.ID_Mapel);
+      const k = (APP_STATE.kelas || []).find(x => x.ID_Kelas === u.ID_Kelas);
+
+      showLoading('Memuat review jawaban siswa...');
+      const res = await apiCall('get_soal_ujian', { idUjian: u.ID_Ujian });
+      closeLoading();
+
+      const soalList = (res && res.status === 'success' && Array.isArray(res.soal)) ? res.soal : [];
+      const pgSoal = soalList.filter(x => x.Tipe_Soal === 'PG');
+      const isianSoal = soalList.filter(x => x.Tipe_Soal === 'Isian');
+
+      let detailObj = {};
+      try { detailObj = JSON.parse(h.Detail_Jawaban || '{}'); } catch (e) {}
+
+      let koreksiArr = [];
+      try { koreksiArr = JSON.parse(h.Koreksi_Isian || '[]'); } catch (e) {}
+
+      const pgAnsMap = {};
+      const isianAnsArr = [];
+
+      if (Array.isArray(detailObj.pg) || Array.isArray(detailObj.isian)) {
+        (detailObj.pg || []).forEach((v, i) => { pgAnsMap[i + 1] = v; });
+        (detailObj.isian || []).forEach(v => isianAnsArr.push(v));
+      } else {
+        pgSoal.forEach((_, i) => { pgAnsMap[i + 1] = detailObj[i + 1] || ''; });
+        isianSoal.forEach((_, j) => { isianAnsArr.push(detailObj[pgSoal.length + j + 1] || ''); });
+      }
+
+      const namaSiswa = s ? s.Nama_Siswa : 'Siswa';
+      const namaMapel = m ? m.Nama_Mapel : 'Mapel';
+      const namaKelas = k ? k.Nama_Kelas : 'Kelas';
+      const jenisUjian = u.Jenis_Sumatif || 'UH';
+      const periode = getPeriodeExportReview(u);
+
+      document.getElementById('review-hasil-title').textContent = `Review Hasil — ${namaSiswa}`;
+      document.getElementById('review-hasil-subtitle').textContent =
+        `${jenisUjian} • ${namaMapel} • Kelas ${namaKelas} • Nilai: ${h.Nilai_Akhir ?? '-'}`;
+
+      const opsiCount = Math.min(5, Math.max(3, Number(u.Opsi_PG || 4)));
+      const letters = ['A', 'B', 'C', 'D', 'E'].slice(0, opsiCount);
+      const norm = v => String(v || '').trim().replace(/\s+/g, ' ').toLowerCase();
+
+      const cards = [];
+      let noUrut = 1;
+
+      pgSoal.forEach((soal, i) => {
+        const kunci = String(soal.Kunci_Jawaban || '').trim().toUpperCase();
+        const jawab = String(pgAnsMap[i + 1] || '').trim().toUpperCase();
+        const isBenar = Boolean(kunci && jawab && kunci === jawab);
+        const directImg = convertDriveUrlToDirect(soal.Gambar_URL);
+
+        const opsiRows = letters.map(L => {
+          const textOpsi = soal['Opsi_' + L] || '-';
+          const isKey = kunci === L;
+          const isChosen = jawab === L;
+
+          let boxCls = 'bg-slate-50/70 border-slate-200/80 text-slate-700';
+          let badgeCls = 'bg-white border border-slate-300 text-slate-700';
+          let tagHtml = '';
+
+          if (isKey) {
+            boxCls = 'bg-emerald-50 border-emerald-300 text-emerald-950 font-bold';
+            badgeCls = 'bg-emerald-600 text-white';
+            tagHtml = `<span class="text-[11px] font-extrabold text-emerald-700 shrink-0">${isChosen ? 'Jawaban & Kunci' : 'Kunci'}</span>`;
+          } else if (isChosen) {
+            boxCls = 'bg-rose-50 border-rose-300 text-rose-900 font-bold';
+            badgeCls = 'bg-rose-600 text-white';
+            tagHtml = `<span class="text-[11px] font-extrabold text-rose-700 shrink-0">Jawaban Siswa</span>`;
+          }
+
+          return `
+            <div class="flex items-start gap-2.5 px-3 py-2 rounded-xl border text-sm ${boxCls}">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${badgeCls}">${L}</span>
+              <span class="flex-1 leading-snug">${escapeHtml(textOpsi)}</span>
+              ${tagHtml}
+            </div>
+          `;
+        }).join('');
+
+        cards.push(`
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-[#1E1B4B] text-white text-xs font-extrabold">No. ${noUrut++}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-50 text-[#4F46E5]">Pilihan Ganda</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isBenar ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                ${isBenar ? 'Benar' : 'Salah'}
+              </span>
+            </div>
+            <div class="text-sm sm:text-base font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(soal.Pertanyaan || '')}</div>
+            ${directImg ? `<img src="${escapeAttr(directImg)}" alt="Gambar Soal" class="max-h-52 rounded-xl border border-slate-200 object-contain" />` : ''}
+            <div class="flex flex-col gap-2">${opsiRows}</div>
+          </div>
+        `);
+      });
+
+      isianSoal.forEach((soal, j) => {
+        const kunci = String(soal.Kunci_Jawaban || '').trim();
+        const jawab = String(isianAnsArr[j] || '').trim();
+        const isBenar = koreksiArr.length > j
+          ? Boolean(koreksiArr[j])
+          : Boolean(kunci && jawab && norm(kunci) === norm(jawab));
+        const directImg = convertDriveUrlToDirect(soal.Gambar_URL);
+
+        cards.push(`
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-[#1E1B4B] text-white text-xs font-extrabold">No. ${noUrut++}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700">Isian</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isBenar ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                ${isBenar ? 'Benar' : 'Salah'}
+              </span>
+            </div>
+            <div class="text-sm sm:text-base font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(soal.Pertanyaan || '')}</div>
+            ${directImg ? `<img src="${escapeAttr(directImg)}" alt="Gambar Soal" class="max-h-52 rounded-xl border border-slate-200 object-contain" />` : ''}
+            <div class="space-y-2 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl border ${isBenar ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'}">
+                <span class="font-extrabold">Jawaban Siswa:</span>
+                <span class="font-semibold ml-1">${escapeHtml(jawab || '(Tidak menjawab)')}</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800">
+                <span class="font-extrabold text-emerald-900">Kunci / Acuan:</span>
+                <span class="font-semibold ml-1">${escapeHtml(kunci || '-')}</span>
+              </div>
+            </div>
+          </div>
+        `);
+      });
+
+      const bodyEl = document.getElementById('review-hasil-body');
+      bodyEl.innerHTML = cards.length
+        ? cards.join('')
+        : `<div class="p-8 text-center text-sm text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">Detail soal atau jawaban belum tersedia.</div>`;
+
+      REVIEW_HASIL_CTX = {
+        namaSiswa,
+        namaMapel,
+        namaKelas,
+        jenisUjian,
+        tahunAjaran: periode.tahunAjaran,
+        semester: periode.semester,
+        skorPG: h.Skor_PG ?? '-',
+        skorIsian: h.Skor_Isian ?? '-',
+        nilaiAkhir: h.Nilai_Akhir ?? '-',
+        cardsHtml: bodyEl.innerHTML
+      };
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      openModal('modal-review-hasil-siswa');
+    }
+
+    async function exportReviewHasilSiswaToJPG() {
+      if (!REVIEW_HASIL_CTX) return;
+      const ctx = REVIEW_HASIL_CTX;
+
+      showLoading('Menyiapkan preview JPG review siswa...');
+      const tempDiv = document.createElement('div');
+      tempDiv.style.position = 'fixed';
+      tempDiv.style.left = '-9999px';
+      tempDiv.style.top = '0';
+      tempDiv.style.width = '880px';
+      tempDiv.style.background = '#ffffff';
+      tempDiv.style.padding = '28px 32px';
+      tempDiv.style.fontFamily = 'Inter, sans-serif';
+      tempDiv.style.color = '#0f172a';
+
+      tempDiv.innerHTML = `
+        <div style="background:#ffffff;">
+          <div style="display:flex;align-items:center;gap:18px;padding:18px 22px;background:#1e1b4b;border-bottom:3px solid #f59e0b;border-radius:12px 12px 0 0;margin-bottom:16px;">
+            <img src="${LOGO_SUDI_URL}" onerror="this.onerror=null;this.src='${LOGO_SUDI_FALLBACK}';" crossorigin="anonymous" style="height:64px;width:auto;object-fit:contain;display:block;flex-shrink:0;" />
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:0.3px;color:#ffffff;line-height:1.2;">
+                REVIEW HASIL UJIAN SISWA — MA EL-SYARIEF
+              </div>
+              <div style="font-size:13px;font-weight:500;color:#e2e8f0;margin-top:3px;">
+                Sistem Evaluasi &amp; Sumatif Digital Online
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:14px;border-bottom:2px solid #1e1b4b;font-size:13px;margin-bottom:16px;">
+            <div style="display:grid;grid-template-columns:130px auto;row-gap:6px;column-gap:8px;">
+              <div style="font-weight:700;color:#0f172a;">Mata Pelajaran</div>
+              <div style="font-weight:700;color:#0f172a;">: ${escapeHtml(ctx.namaMapel)}</div>
+              <div style="font-weight:700;color:#0f172a;">Nama Siswa</div>
+              <div style="font-weight:700;color:#0f172a;">: ${escapeHtml(ctx.namaSiswa)}</div>
+              <div style="font-weight:700;color:#0f172a;">Kelas</div>
+              <div style="font-weight:700;color:#0f172a;">: ${escapeHtml(ctx.namaKelas)}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:125px auto;row-gap:6px;column-gap:8px;min-width:240px;">
+              <div style="font-weight:700;color:#0f172a;">Jenis Ujian</div>
+              <div style="font-weight:700;color:#0f172a;">: ${escapeHtml(ctx.jenisUjian)}</div>
+              <div style="font-weight:700;color:#0f172a;">Tahun Ajaran</div>
+              <div style="font-weight:700;color:#0f172a;">: ${escapeHtml(ctx.tahunAjaran)}</div>
+              <div style="font-weight:700;color:#0f172a;">Semester</div>
+              <div style="font-weight:700;color:#0f172a;">: ${escapeHtml(ctx.semester)}</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            ${ctx.cardsHtml}
+          </div>
+
+          <table style="width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:18px;">
+            <thead>
+              <tr style="background:#1e1b4b;color:#ffffff;text-transform:uppercase;font-size:11px;letter-spacing:0.4px;">
+                <th style="padding:8px 12px;text-align:center;border-left:1px solid #1e1b4b;border-top:1px solid #1e1b4b;border-right:1px solid #312e81;border-bottom:1px solid #1e1b4b;">Nilai PG</th>
+                <th style="padding:8px 12px;text-align:center;border-top:1px solid #1e1b4b;border-right:1px solid #312e81;border-bottom:1px solid #1e1b4b;">Nilai Isian</th>
+                <th style="padding:8px 12px;text-align:center;border-top:1px solid #1e1b4b;border-right:1px solid #1e1b4b;border-bottom:1px solid #1e1b4b;">Nilai Akhir</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:10px 12px;text-align:center;font-weight:800;font-size:15px;color:#0f172a;background:#ffffff;border-left:1px solid #cbd5e1;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;">${escapeHtml(String(ctx.skorPG))}</td>
+                <td style="padding:10px 12px;text-align:center;font-weight:800;font-size:15px;color:#0f172a;background:#ffffff;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;">${escapeHtml(String(ctx.skorIsian))}</td>
+                <td style="padding:10px 12px;text-align:center;font-weight:800;font-size:16px;color:#1e1b4b;background:#eef2ff;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;">${escapeHtml(String(ctx.nilaiAkhir))}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      document.body.appendChild(tempDiv);
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const canvas = await html2canvas(tempDiv, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        const filename = `Review_${ctx.namaSiswa}_${ctx.namaKelas}_${ctx.jenisUjian}.jpg`.replace(/\s+/g, '_');
+        closeLoading();
+        openPreviewJpgModal(dataUrl, filename, `${ctx.namaSiswa} • Kelas ${ctx.namaKelas} • ${ctx.jenisUjian}`);
+      } catch (err) {
+        closeLoading();
+        Swal.fire({ icon: 'error', title: 'Gagal Export JPG', text: err.message });
+      } finally {
+        document.body.removeChild(tempDiv);
+      }
+    }
     function openModalKoreksiIsian(idHasil) {
       const h = APP_STATE.hasil.find(item => item.ID_Hasil === idHasil);
       if (!h) return;
