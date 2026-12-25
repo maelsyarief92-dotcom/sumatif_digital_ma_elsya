@@ -1455,6 +1455,26 @@
       </div>
     </form>
   </div>
+  <!-- MODAL REVIEW SOAL CBT -->
+  <div id="modal-review-soal" class="fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-3xl rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="review-soal-title" class="text-lg font-extrabold text-slate-900">Review Soal Ujian</h3>
+          <p id="review-soal-subtitle" class="text-xs text-slate-500">Daftar butir soal, opsi jawaban, dan kunci</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-review-soal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="review-soal-body" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
+      <div class="border-t border-slate-100 pt-3 flex justify-end">
+        <button type="button" onclick="closeModal('modal-review-soal')" class="px-5 py-2.5 bg-[#1E1B4B] hover:bg-indigo-950 text-white text-xs font-extrabold rounded-xl">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
   <!-- MODAL PREVIEW EXPORT JPG -->
   <div id="modal-preview-jpg" class="fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-3xl rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
@@ -3151,6 +3171,19 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-3 py-1 rounded-full bg-indigo-50 text-[#4F46E5] text-xs font-extrabold">${escapeHtml(u.Jenis_Sumatif)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="openModalReviewSoal('${escapeAttr(u.ID_Ujian)}')"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-[#4F46E5] border border-indigo-200 text-xs font-extrabold transition cursor-pointer">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span>Review Soal</span>
+                  </button>
+                  <button type="button" onclick="handleToggleStatusUjian('${escapeAttr(u.ID_Ujian)}', '${isAktif ? 'Nonaktif' : 'Aktif'}', this)"
+                    title="Klik untuk mengaktifkan / menonaktifkan ujian"
+                    class="px-3 py-1 rounded-full text-xs font-extrabold border transition cursor-pointer ${isAktif ? 'bg-emerald-100 text-emerald-700 border-emerald-300 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 border-rose-300 hover:bg-rose-200'}">
+                    ${isAktif ? 'Aktif' : 'Nonaktif'}
+                  </button>
+                </div>
+              </div>
                 <button type="button" onclick="handleToggleStatusUjian('${escapeAttr(u.ID_Ujian)}', '${isAktif ? 'Nonaktif' : 'Aktif'}', this)"
                   title="Klik untuk mengaktifkan / menonaktifkan ujian"
                   class="px-3 py-1 rounded-full text-xs font-extrabold border transition cursor-pointer ${isAktif ? 'bg-emerald-100 text-emerald-700 border-emerald-300 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 border-rose-300 hover:bg-rose-200'}">
@@ -4669,6 +4702,85 @@
       document.body.appendChild(link);
       link.click();
       link.remove();
+    }
+    async function openModalReviewSoal(idUjian) {
+      const u = (APP_STATE.ujian || []).find(item => item.ID_Ujian === idUjian);
+      if (!u) return;
+
+      const m = (APP_STATE.mapel || []).find(x => x.ID_Mapel === u.ID_Mapel);
+      const k = (APP_STATE.kelas || []).find(x => x.ID_Kelas === u.ID_Kelas);
+
+      showLoading('Memuat review soal...');
+      const res = await apiCall('get_soal_ujian', { idUjian });
+      closeLoading();
+
+      const soalList = (res && res.status === 'success' && Array.isArray(res.soal)) ? res.soal : [];
+      document.getElementById('review-soal-title').textContent =
+        `Review Soal — ${u.Jenis_Sumatif || 'CBT'} (${m ? m.Nama_Mapel : ''})`;
+      document.getElementById('review-soal-subtitle').textContent =
+        `Kelas ${k ? k.Nama_Kelas : ''} • Token: ${u.Token || '-'} • Total: ${soalList.length} Soal`;
+
+      const bodyEl = document.getElementById('review-soal-body');
+      if (!soalList.length) {
+        bodyEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">Belum ada butir soal tersimpan pada paket ini.</div>`;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        openModal('modal-review-soal');
+        return;
+      }
+
+      const opsiCount = Math.min(5, Math.max(3, Number(u.Opsi_PG || 4)));
+      const letters = ['A', 'B', 'C', 'D', 'E'].slice(0, opsiCount);
+
+      bodyEl.innerHTML = soalList.map((s, idx) => {
+        const isPG = s.Tipe_Soal === 'PG';
+        const kunci = String(s.Kunci_Jawaban || '').trim();
+        const directImg = convertDriveUrlToDirect(s.Gambar_URL);
+
+        const imgHtml = directImg
+          ? `<img src="${escapeAttr(directImg)}" alt="Gambar Soal ${idx + 1}" class="max-h-52 rounded-xl border border-slate-200 object-contain" />`
+          : '';
+
+        let detailHtml = '';
+        if (isPG) {
+          const opsiRows = letters.map(L => {
+            const textOpsi = s['Opsi_' + L] || '-';
+            const isKey = kunci.toUpperCase() === L;
+            return `
+              <div class="flex items-start gap-2.5 px-3 py-2 rounded-xl border text-sm ${isKey ? 'bg-emerald-50 border-emerald-300 text-emerald-950 font-bold' : 'bg-slate-50/70 border-slate-200/80 text-slate-700'}">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${isKey ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700'}">${L}</span>
+                <span class="flex-1 leading-snug">${escapeHtml(textOpsi)}</span>
+                ${isKey ? `<span class="text-[11px] font-extrabold text-emerald-700 shrink-0">Kunci</span>` : ''}
+              </div>
+            `;
+          }).join('');
+
+          detailHtml = `<div class="flex flex-col gap-2">${opsiRows}</div>`;
+        } else {
+          detailHtml = `
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm">
+              <span class="font-extrabold text-emerald-900">Kunci / Pedoman Jawaban:</span>
+              <span class="font-semibold text-emerald-950 ml-1">${escapeHtml(kunci || '-')}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-[#1E1B4B] text-white text-xs font-extrabold">No. ${idx + 1}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isPG ? 'bg-indigo-50 text-[#4F46E5]' : 'bg-emerald-50 text-emerald-700'}">
+                ${isPG ? 'Pilihan Ganda' : 'Isian'}
+              </span>
+            </div>
+            <div class="text-sm sm:text-base font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(s.Pertanyaan || '')}</div>
+            ${imgHtml}
+            ${detailHtml}
+          </div>
+        `;
+      }).join('');
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      openModal('modal-review-soal');
     }
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
